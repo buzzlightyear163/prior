@@ -40,5 +40,7 @@
    "lattices",
    "hash-based, FIPS 205"
   ]
- ]
+ ],
+ "pfpBg": 0.11,
+ "pfpHalo": 0.08
 }

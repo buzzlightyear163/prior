@@ -59,7 +59,11 @@ function emblem(box, size) {
   const canvas = document.createElement('canvas'); box.appendChild(canvas);
   const n = 256, f = NN.field(canvas, n, n, NN.theme().heat), g = f.g, c = n / 2;
   f.begin();
-  g.globalAlpha = .06; g.beginPath(); g.arc(c, c, n * .36, 0, 7); g.fill();
+  if (C.pfpBg) {   /* full-bleed colour instead of black: base glow over the whole square plus a soft centre */
+    g.globalAlpha = C.pfpBg; g.fillRect(0, 0, n, n);
+    const rg = g.createRadialGradient(c, c * .92, 0, c, c, n * .75); rg.addColorStop(0, `rgba(255,255,255,${C.pfpHalo ?? .1})`); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.globalAlpha = 1; g.fillStyle = rg; g.fillRect(0, 0, n, n); g.fillStyle = '#fff';
+  } else { g.globalAlpha = .06; g.beginPath(); g.arc(c, c, n * .36, 0, 7); g.fill(); }
   g.globalAlpha = 1;
   if (C.markPaths) {
     const k = (n * (C.markScale || .62)) / 28; g.save(); g.translate(c - 14 * k, c - 14 * k + n * (C.markShift || 0)); g.scale(k, k);
