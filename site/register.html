@@ -1611,7 +1611,7 @@ async function forgeAndBind() {
     const tw = performance.now() - t0;
     S.walletSig = B58.enc(ws);
     if (!PQLIB.ed25519.verify(ws, msgB, B58.dec(S.wallet))) throw new Error('The wallet signature does not verify.');
-    set(2, 'run', `Wallet signed. Now signing with ${S.alg}${S.alg.endsWith('s') ? ', about a second' : ''}.`);
+    set(2, 'run', `Wallet signed. Now signing with ${S.alg}${S.alg.endsWith('s') ? ', a few seconds at most' : ''}.`);
     const sg = await PQLIB.sign(S.alg, msgB, k.secretKey); S.pqSig = HEX.enc(sg.signature);
     const v = await PQLIB.verify(S.alg, sg.signature, msgB, k.publicKey);
     if (!v.ok) throw new Error('The post-quantum signature does not verify.');
