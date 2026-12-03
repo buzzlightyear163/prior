@@ -1,0 +1,68 @@
+<!-- @head Run it yourself · PRIOR | Read the PRIOR registry from any Solana RPC and verify claim files offline with Node. -->
+<!-- @rail docs -->
+
+<main id="main">
+  <div class="tabs">
+    <div class="wrap">
+      <nav aria-label="Reading"><a href="docs.html">Docs</a><a href="whitepaper.html">Whitepaper</a><a href="token.html">Token</a><a href="run.html" aria-current="page">Run it yourself</a><a href="status.html">Status</a></nav>
+      <div class="end"><label class="search"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 3.5 3.5"/></svg><input placeholder="Search this page" aria-label="Search this page"><span class="mono faint">Ctrl K</span></label></div>
+    </div>
+  </div>
+  <div class="wrap doc">
+    <nav class="doc-nav" aria-label="Sections"><p>On this page</p><a href="#read">Read the registry</a><a href="#verify">Verify a claim file offline</a><a href="#commit">Compute a commitment by hand</a><a href="#witness">Run a witness</a><p>More</p><a href="docs.html">Docs</a><a href="whitepaper.html">Whitepaper</a><a href="token.html">Token</a><a href="status.html">Status</a></nav>
+    <article class="prose">
+      <p class="eyebrow">Run it yourself</p>
+      <h1>Run it yourself</h1>
+      <p class="lede">Nothing about PRIOR needs this website. The registry is public Solana data, and a claim file can be checked offline with a 60-line script.</p>
+
+      <h2 id="read">Read the registry</h2>
+      <p>Every claim is a transaction that references the registry address. One RPC call lists them, newest first, up to 1&#8239;000 at a time.</p>
+      <div class="codeblock" data-tabs><header><div role="tablist"><button role="tab" aria-selected="true">curl</button><button role="tab" aria-selected="false">curl and jq</button></div><button class="copy" data-copy-from="#c0">Copy</button></header><pre id="c0">curl -s https://solana-rpc.publicnode.com \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"getSignaturesForAddress","params":["<span data-registry>PRiorRegistry111111111111111111111111111111</span>",{"limit":1000}]}'</pre><pre hidden id="c1">curl -s https://solana-rpc.publicnode.com \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"getSignaturesForAddress","params":["<span data-registry>PRiorRegistry111111111111111111111111111111</span>",{"limit":1000}]}'
+  | jq -r '.result[] | select(.err == null) | select(.memo != null)
+      | select(.memo | test("prior:v1:[0-9a-f]{64}"))
+      | [.slot, .signature, (.memo | capture("prior:v1:(?&lt;c&gt;[0-9a-f]{64})").c)] | @tsv'</pre></div>
+      <p>Pass <code>"before": "&lt;signature&gt;"</code> to page further back. Ignore entries whose memo is not <code>prior:v1:</code> followed by 64 hex characters.</p>
+
+      <h2 id="verify">Verify a claim file offline</h2>
+      <p>Download <a class="link" href="verify.mjs" download>verify.mjs</a>, then:</p>
+      <div class="codeblock" data-tabs><header><div role="tablist"><button role="tab" aria-selected="true">Node</button><button role="tab" aria-selected="false">Output</button></div><button class="copy" data-copy-from="#v0">Copy</button></header><pre id="v0">npm i @noble/post-quantum @noble/hashes @noble/curves @scure/base
+node verify.mjs prior-7xKXtg-462560012.json
+node verify.mjs prior-7xKXtg-462560012.json --chain</pre><pre hidden id="v1">PASS  statement                  PRIOR claim v1
+PASS  wallet matches             7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU
+PASS  commitment                 3e473c05daa8968d…
+PASS  post-quantum signature     SLH-DSA-SHA2-128s
+PASS  wallet signature           ed25519
+PASS  on chain                   slot 462560012 · 5Kq…
+
+Valid.</pre></div>
+      <p>Without <code>--chain</code> the script never touches the network. With it, it finds the commitment in the registry and checks the signer.</p>
+
+      <h2 id="commit">Compute a commitment by hand</h2>
+      <div class="codeblock" data-tabs><header><div role="tablist"><button role="tab" aria-selected="true">shell</button></div><button class="copy" data-copy-from="#h0">Copy</button></header><pre id="h0">printf '%s' "$(jq -r .statement prior-claim.json)" | sha256sum</pre></div>
+      <p>The output must equal the <code>commitment</code> in the file and the 64 hex characters after <code>prior:v1:</code> on chain.</p>
+
+      <h2 id="witness">Run a witness</h2>
+      <p><span class="chip" data-tone="hot"><i></i>next</span></p>
+      <p>The witness software is not public yet. Today the witness network runs emulated in the explorer, with real inter-region delays. Claims do not depend on it: the Solana slot is the timestamp.</p>
+
+    </article>
+    <nav class="toc" aria-label="On this page"></nav>
+  </div>
+</main>
+
+<!-- @foot -->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+UI.boot(); UI.docs();
+const $ = (s) => document.querySelector(s), C = CONFIG;
+document.querySelectorAll('[data-registry]').forEach((e) => (e.textContent = C.registry));
+
+</script>
+</body>
+</html>

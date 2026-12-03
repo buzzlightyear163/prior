@@ -1,0 +1,312 @@
+<!-- @head Registry · PRIOR | Every PRIOR claim on Solana, read live from the chain, and the witness rounds that anchor them. -->
+<!-- @rail registry -->
+
+<main id="main">
+  <div class="tabs">
+    <div class="wrap">
+      <nav aria-label="Registry views"><a href="#claims" data-v="claims">Claims</a><a href="#anchors" data-v="anchors">Anchors</a><a href="#wallet" data-v="wallet">Wallet lookup</a></nav>
+      <div class="end"><label class="search"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 3.5 3.5"/></svg><input id="q" placeholder="Wallet, transaction, commitment or round" aria-label="Search a wallet, transaction, commitment or round"></label></div>
+    </div>
+  </div>
+  <div class="wrap">
+
+    <!-- CLAIMS (real) -->
+    <section class="view" id="v-claims">
+      <header class="page-head">
+        <div class="title"><h1 class="t-h1">Registry</h1><span class="chip" id="regChip" data-tone="hot"><i></i>Reading Solana</span></div>
+        <div class="controls"><button class="btn btn-secondary btn-sm" id="refresh">Refresh</button><a class="btn btn-primary btn-sm" href="register.html">Register</a></div>
+      </header>
+      <div class="figrow">
+        <div><span class="k">Claims on chain</span><span class="v num" id="fClaims">—</span></div>
+        <div><span class="k">Wallets seen</span><span class="v num" id="fWallets">—</span></div>
+        <div><span class="k">Latest claim</span><span class="v num" id="fLatest">—</span></div>
+        <div><span class="k">First claim</span><span class="v num" id="fFirst">—</span></div>
+      </div>
+      <div class="grid-app">
+        <section class="panel" data-flush>
+          <header><h2>Claims, newest first</h2><span class="aside" id="claimsAside">Read from Solana mainnet</span></header>
+          <div class="body scroll-x">
+            <table class="table">
+              <thead><tr><th>Slot</th><th>Time</th><th>Wallet</th><th>Commitment</th><th>Round</th><th>Status</th><th class="r">Tx</th></tr></thead>
+              <tbody id="claims"><tr><td colspan="7"><div class="skel" style="height:260px"></div></td></tr></tbody>
+            </table>
+          </div>
+          <div id="more" style="padding:var(--s4)" hidden><button class="btn btn-secondary btn-sm" id="moreBtn">Show 50 more</button></div>
+        </section>
+        <aside>
+          <section class="panel">
+            <header><h2>Registry account</h2><button class="copy" id="copyReg">Copy</button></header>
+            <div class="body">
+              <p class="mono" id="regAddr" style="word-break:break-all;font-size:.75rem"></p>
+              <ul class="list" style="margin-top:var(--s3)">
+                <li><span class="k">01</span><span>Program</span><span class="mono muted">Memo v1</span></li>
+                <li><span class="k">02</span><span>Memo</span><span class="mono muted">prior:v1:&lt;sha256&gt;</span></li>
+                <li><span class="k">03</span><span>Rule</span><span class="muted">earliest slot wins</span></li>
+              </ul>
+              <p class="t-small faint" id="junk" style="margin-top:var(--s3)"></p>
+              <a class="link t-small" id="regLink" href="#" target="_blank" rel="noopener">Open on Solscan</a>
+            </div>
+          </section>
+          <section class="panel">
+            <header><h2>Leaders ahead</h2><a class="link t-small" href="#anchors">Anchors</a></header>
+            <div class="body"><ol class="sched" id="sched" style="margin:0;border:0"><li class="faint">Reading the schedule.</li></ol></div>
+          </section>
+        </aside>
+      </div>
+      <div style="height:var(--s9)"></div>
+    </section>
+
+    <!-- ANCHORS (emulated witness network) -->
+    <section class="view" id="v-anchors" hidden>
+      <header class="page-head">
+        <div class="title"><h1 class="t-h1">Anchors</h1><span class="chip" id="status" data-tone="live"><i></i>Live · emulated</span></div>
+        <div class="controls" role="group" aria-label="Playback">
+          <button class="btn btn-secondary btn-sm" id="prev">‹ Round</button>
+          <button class="btn btn-secondary btn-sm" id="pause">Pause</button>
+          <button class="btn btn-secondary btn-sm" id="next">Round ›</button>
+        </div>
+      </header>
+      <div class="figrow">
+        <div><span class="k">Round</span><span class="v num" id="fRound">—</span></div>
+        <div><span class="k">Term and leader</span><span class="v num" id="fTerm">—</span></div>
+        <div><span class="k">Anchored this visit</span><span class="v num" id="fAnch">0</span></div>
+        <div><span class="k">Anchor</span><span class="v num"><span id="fAvg">—</span><small>ms p50, last 600</small></span></div>
+      </div>
+      <div class="grid-app">
+        <section class="panel" data-flush>
+          <header><h2>Recent rounds</h2><span class="aside">Click a round for its timeline</span></header>
+          <div class="body scroll-x">
+            <table class="table">
+              <thead><tr><th>Round</th><th>Leader</th><th>Signatures at leader <span class="faint">0.5 to 1.6 s</span></th><th>Quorum</th><th>Anchored</th><th class="r">Claims</th><th>Root</th><th>Phase</th></tr></thead>
+              <tbody id="feed"><tr><td colspan="9"><div class="skel" style="height:300px"></div></td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <aside>
+          <section class="panel">
+            <header><h2>Term</h2><span class="aside num" id="termNo"></span></header>
+            <div class="body">
+              <p style="display:flex;align-items:baseline;gap:10px"><span class="t-h2" id="termCode" style="font-weight:700">—</span><span class="muted" id="termCity"></span></p>
+              <div class="cells" id="cells"></div>
+              <ul class="list" id="wits"></ul>
+            </div>
+          </section>
+        </aside>
+      </div>
+      <div class="hint"><span>Last 64 rounds · about 4 minutes</span><span class="faint">Space pauses, arrow keys step</span></div>
+      <ol class="lastn" id="lastn"></ol>
+      <section class="panel" style="margin:var(--s5) 0 var(--s9)">
+        <header><h2 id="detailTitle">Round timeline</h2><span class="aside">ms after the round's last slot</span></header>
+        <div class="body scroll-x" id="timeline"><div class="skel" style="height:300px"></div></div>
+      </section>
+    </section>
+
+    <!-- WALLET LOOKUP (real) -->
+    <section class="view" id="v-wallet" hidden>
+      <header class="page-head"><div class="title"><h1 class="t-h1">Wallet lookup</h1></div></header>
+      <form class="panel" id="wform" style="margin-bottom:var(--s4)">
+        <div class="body" style="display:flex;gap:10px;flex-wrap:wrap">
+          <input id="waddr" class="input" placeholder="Solana wallet address" aria-label="Solana wallet address" autocomplete="off" spellcheck="false">
+          <button class="btn btn-primary">Look up</button>
+        </div>
+      </form>
+      <div id="wout"><p class="muted">Paste any Solana address. PRIOR reads every claim in the registry and shows the earliest one for that wallet.</p></div>
+      <div style="height:var(--s9)"></div>
+    </section>
+
+    <!-- CLAIM DETAIL -->
+    <section class="view" id="v-claim" hidden><div id="cout"></div><div style="height:var(--s9)"></div></section>
+
+    <!-- ROUND DETAIL -->
+    <section class="view" id="v-anchor" hidden><div id="aout"></div><div style="height:var(--s9)"></div></section>
+  </div>
+</main>
+
+<!-- @foot -->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script src="pq.js"></script>
+<script>
+UI.boot();
+const $ = (s) => document.querySelector(s), C = CONFIG, E = UI.esc;
+const ROUND = (slot) => Math.floor(slot / C.roundSlots);
+let claims = null, shown = 50, err = null;
+
+/* ---------- routing ---------- */
+function route() {
+  const h = location.hash.slice(1) || 'claims', [v, arg] = h.split('/');
+  const view = ['claims', 'anchors', 'wallet', 'claim', 'anchor'].includes(v) ? v : 'claims';
+  document.querySelectorAll('.view').forEach((s) => (s.hidden = s.id !== 'v-' + view));
+  document.querySelectorAll('.tabs nav a').forEach((a) => (a.dataset.v === (view === 'claim' ? 'claims' : view === 'anchor' ? 'anchors' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  if (view === 'anchors') { renderAnchors(); detail(); }
+  if (view === 'wallet') { if (arg) { $('#waddr').value = arg; lookup(arg); } }
+  if (view === 'claim') claimDetail(arg);
+  if (view === 'anchor') anchorDetail(+arg);
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+$('#q').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return; const q = e.target.value.trim();
+  if (/^\d{1,12}$/.test(q)) location.hash = 'anchor/' + q;
+  else if (/^[0-9a-f]{64}$/i.test(q)) findCommit(q.toLowerCase());
+  else if (/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(q)) location.hash = 'claim/' + q;
+  else if (B58.ok(q)) location.hash = 'wallet/' + q;
+  else e.target.setCustomValidity('Not a wallet, transaction, commitment or round'), e.target.reportValidity(), setTimeout(() => e.target.setCustomValidity(''), 2000);
+});
+
+/* ---------- claims (real) ---------- */
+$('#regAddr').textContent = C.registry; $('#regLink').href = UI.account(C.registry);
+$('#copyReg').dataset.copy = C.registry;
+function chip(tone, text) { const c = $('#regChip'); c.dataset.tone = tone; c.lastChild.textContent = text; }
+async function loadClaims(force) {
+  chip('hot', 'Reading Solana'); err = null;
+  try { claims = await REG.load(force); chip('live', 'Live from Solana'); }
+  catch (e) { err = e; chip('warn', 'Solana RPC did not answer'); }
+  renderClaims();
+  if (claims && claims.length) REG.fill(claims.slice(0, shown), () => renderClaimsThrottled());
+}
+let rt = 0; const renderClaimsThrottled = () => { if (!rt) rt = setTimeout(() => { rt = 0; renderClaims(); }, 250); };
+function firstByWallet() { const m = {}; (claims || []).forEach((e) => { if (e.signer && (!m[e.signer] || e.slot < m[e.signer].slot || (e.slot === m[e.signer].slot && e.sig < m[e.signer].sig))) m[e.signer] = e; }); return m; }
+function renderClaims() {
+  if (err) { $('#claims').innerHTML = `<tr><td colspan="7" style="white-space:normal;padding:var(--s6) var(--s4)"><b>Solana did not answer.</b> <span class="muted">The public RPC may be busy. Try Refresh in a moment.</span></td></tr>`; return; }
+  if (!claims) return;
+  const fb = firstByWallet(), wallets = new Set(claims.map((e) => e.signer).filter(Boolean));
+  $('#fClaims').textContent = NN.int(claims.length);
+  $('#fWallets').textContent = claims.some((e) => !e.signer) ? `${NN.int(wallets.size)}+` : NN.int(wallets.size);
+  $('#fLatest').textContent = claims[0] ? NN.int(claims[0].slot) : '—';
+  $('#fFirst').textContent = claims.length ? NN.int(claims[claims.length - 1].slot) : '—';
+  $('#junk').textContent = REG.junk ? `${NN.int(REG.junk)} other transactions touched the registry without a valid claim. They are ignored.` : '';
+  $('#claimsAside').textContent = `Read ${UI.ago(REG.at)} from Solana mainnet`;
+  if (!claims.length) { $('#claims').innerHTML = `<tr><td colspan="7" style="white-space:normal;padding:var(--s7) var(--s4)"><p class="t-h3">No claims yet.</p><p class="muted" style="margin:6px 0 var(--s4)">The registry is open. The first wallet to register holds the earliest claim on chain.</p><a class="btn btn-primary btn-sm" href="register.html">Be the first</a></td></tr>`; $('#more').hidden = true; return; }
+  $('#claims').innerHTML = claims.slice(0, shown).map((e) => {
+    const st = !e.signer ? '<span class="chip"><i></i>Reading</span>' : fb[e.signer] === e ? '<span class="chip" data-tone="final"><i></i>Prior</span>' : '<span class="chip"><i></i>Later</span>';
+    return `<tr data-href="#claim/${e.sig}"><td class="mono">${NN.int(e.slot)}</td><td class="mono">${e.time ? UI.utc(e.time).slice(5, 16) : '—'}</td><td class="mono">${e.signer ? `<a href="#wallet/${e.signer}">${NN.short(e.signer, 4, 4)}</a>` : '…'}</td><td class="mono">${e.commit.slice(0, 10)}…</td><td class="mono"><a href="#anchor/${ROUND(e.slot)}">${NN.int(ROUND(e.slot))}</a></td><td>${st}</td><td class="mono r"><a href="${UI.solscan(e.sig)}" target="_blank" rel="noopener">${NN.short(e.sig, 4, 4)}</a></td></tr>`;
+  }).join('');
+  $('#more').hidden = claims.length <= shown;
+}
+$('#claims').addEventListener('click', (e) => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-href]'); if (tr) location.hash = tr.dataset.href.slice(1); });
+$('#moreBtn').onclick = () => { shown += 50; renderClaims(); REG.fill(claims.slice(0, shown), renderClaimsThrottled); };
+$('#refresh').onclick = () => loadClaims(true);
+async function findCommit(c) {
+  try { const m = await REG.find(c); if (m.length) location.hash = 'claim/' + m[0].sig; else { $('#q').value = ''; $('#q').placeholder = 'No claim with that commitment'; } } catch (e) {}
+}
+
+/* ---------- anchors (emulated) ---------- */
+let paused = false, pinned = null, anchored = 0, lastSeen = 0, sel = null;
+const claimsIn = (r) => (claims || []).filter((e) => ROUND(e.slot) === r);
+const rootCache = new Map();
+const rootOf = (r) => { if (!rootCache.has(r) || claims) rootCache.set(r, UI.root(claimsIn(r).sort((a, b) => a.slot - b.slot || (a.sig < b.sig ? -1 : 1)).map((e) => e.commit))); return rootCache.get(r); };
+const phaseOf = (r, cur) => { if (r >= cur) return ['hot', 'Collecting']; if (r === cur - 1) { const x = NET.rec(r), el = (SOL.slot() % C.roundSlots) * SOL.slotMs(); if (el < x.quorum) return ['hot', 'Signing']; if (el < x.anchored) return ['live', 'Quorum']; } return ['final', 'Anchored']; };
+function ticks(r) {
+  const x = (ms) => Math.max(1, Math.min(198, ((ms - 500) / 1100) * 200));
+  return `<svg width="200" height="24" viewBox="0 0 200 24" aria-hidden="true"><rect x="${x(r.quorum)}" y="0" width="${200 - x(r.quorum)}" height="24" rx="3" fill="var(--surface-3)"/><line x1="${x(r.quorum)}" x2="${x(r.quorum)}" y1="0" y2="24" stroke="currentColor" opacity=".3"/>${r.rows.map((w, i) => w.down ? '' : `<rect x="${x(Number.isFinite(w.arrive) ? w.arrive : w.signed) - 1.5}" y="${1 + 3.2 * i}" width="3" height="2.4" rx="1" fill="${w.late || !Number.isFinite(w.arrive) ? 'var(--bad)' : 'var(--ink)'}"/>`).join('')}</svg>`;
+}
+function renderAnchors() {
+  if ($('#v-anchors').hidden) return;
+  const cur = pinned ?? NET.now(), term = Math.floor(cur / C.window), first = term * C.window, rg = NET.regionOf(cur);
+  if (cur > lastSeen) { anchored += lastSeen ? Math.min(60, cur - lastSeen) : 0; lastSeen = cur; }
+  $('#fRound').textContent = NN.int(cur);
+  $('#fTerm').textContent = `${NN.int(term)} · ${C.regions[rg][0]}`;
+  $('#fAnch').textContent = NN.int(anchored);
+  $('#feed').innerHTML = Array.from({ length: 10 }, (_, k) => {
+    const n = cur - k, r = NET.rec(n), [tone, ph] = phaseOf(n, pinned ?? NET.now()), open = tone === 'hot' && ph === 'Collecting';
+    return `<tr data-r="${n}"${sel === n ? ' data-sel' : ''}><td class="mono">${NN.int(n)}</td><td class="mono">${r.leaderCode}${r.fallback ? '*' : ''}</td><td>${open ? '' : ticks(r)}</td><td class="mono">${open || ph === 'Signing' ? '' : NN.int(r.quorum) + ' ms'}</td><td class="mono">${ph === 'Anchored' ? NN.int(r.anchored) + ' ms' : ''}</td><td class="mono r">${claims ? claimsIn(n).length : '…'}</td><td class="mono">${open || !claims ? '' : claimsIn(n).length ? rootOf(n).slice(0, 8) + '…' : '<span class="faint">empty</span>'}</td><td><span class="chip" data-tone="${tone}"><i></i>${ph}</span></td></tr>`;
+  }).join('');
+  $('#termNo').textContent = NN.int(term);
+  $('#termCode').textContent = C.regions[rg][0];
+  $('#termCity').textContent = C.regions[rg][1];
+  $('#cells').style.setProperty('--n', C.window);
+  $('#cells').innerHTML = Array.from({ length: C.window }, (_, i) => `<i${first + i === cur ? ' data-now' : ''} style="background:${first + i <= cur ? NN.heat(NET.heatOf(first + i, cur)) : ''}"></i>`).join('');
+  const now = NET.rec(cur - 1);
+  $('#wits').innerHTML = now.rows.map((w) => `<li><span class="k">${w.code}</span><span class="mono">${w.name}</span><span class="${w.late || w.down ? '' : 'muted'}" style="${w.late || w.down ? 'color:var(--bad)' : ''}">${w.down ? 'Down' : w.late ? 'Late' : !Number.isFinite(w.arrive) ? 'Cut off' : NN.int(w.arrive) + ' ms'}</span></li>`).join('');
+  NN.lastN($('#lastn'), Array.from({ length: 64 }, (_, i) => NET.heatOf(cur - 63 + i, cur)));
+}
+function timelineSpec(r) {
+  const span = Math.max(2000, Math.ceil((Number.isFinite(r.anchored) ? r.anchored : 2000) / 250) * 250 + 250), seen = r.rows.filter((x) => !x.down).map((x) => x.seen);
+  return { aria: `Round ${r.round} timeline`, span, step: 250, strong: [0], zone: { from: Math.min(...seen), to: Math.max(...seen), label: 'last slot confirms' },
+    rows: r.rows.map((x) => x.down ? { label: x.name, to: 0, pending: true, note: 'Down' } : Number.isFinite(x.arrive) ? { label: x.name, to: x.signed, tag: x.arrive, tagText: 'Sig', late: x.late, note: x.late ? 'Late · not in quorum' : '' } : { label: x.name, to: x.signed, late: true, note: 'Cut off from the leader' }),
+    foot: Number.isFinite(r.quorum) ? { label: 'Anchor', from: r.quorum, to: r.anchored, marks: [{ at: r.quorum, text: `quorum ${r.quorum.toFixed(0)}` }, { at: r.anchored, text: `anchored ${r.anchored.toFixed(0)}` }] } : { label: 'Anchor', marks: [] } };
+}
+function detail() {
+  if ($('#v-anchors').hidden) return;
+  const n = sel ?? (pinned ?? NET.now()) - 2, r = NET.rec(n);
+  $('#detailTitle').textContent = `Round ${NN.int(n)} · leader ${r.leaderCode}${r.fallback ? ', fallback' : ''}`;
+  NN.timeline($('#timeline'), timelineSpec(r));
+}
+$('#feed').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-r]'); if (!tr) return; sel = +tr.dataset.r; if (!paused) pause(true); renderAnchors(); detail(); });
+$('#feed').addEventListener('dblclick', (e) => { const tr = e.target.closest('tr[data-r]'); if (tr) location.hash = 'anchor/' + tr.dataset.r; });
+const pause = (p) => { paused = p; pinned = p ? NET.now() : null; if (!p) sel = null; $('#pause').textContent = p ? 'Resume live' : 'Pause'; $('#pause').className = p ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'; const st = $('#status'); st.dataset.tone = p ? 'final' : 'live'; st.lastChild.textContent = p ? 'Paused · emulated' : 'Live · emulated'; renderAnchors(); detail(); };
+const step = (d) => { if (!paused) pause(true); pinned += d; sel = pinned - 2; renderAnchors(); detail(); };
+$('#pause').onclick = () => pause(!paused); $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
+addEventListener('keydown', (e) => { if ($('#v-anchors').hidden || e.target.tagName === 'INPUT') return; if (e.key === ' ') { e.preventDefault(); pause(!paused); } if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+setInterval(() => { if (!paused) renderAnchors(); }, 400);
+setInterval(() => { if (!paused) detail(); }, 4000);
+setTimeout(() => { $('#fAvg').textContent = NN.int(NET.stats().anchorP50); }, 50);
+
+/* ---------- schedule ---------- */
+function sched() {
+  const cur = NET.now(), runs = []; let w = Math.floor(cur / C.window) + 1;
+  while (runs.length < 3) { runs.push([NET.regionOf(w * C.window), w]); w++; }
+  const ms = C.roundSlots * SOL.slotMs();
+  $('#sched').innerHTML = runs.map(([rg, t]) => `<li><span class="code">${C.regions[rg][0]}</span><span>${C.regions[rg][1]}</span><span class="in">in ${NN.int(Math.max(0, (t * C.window - cur) * ms - (SOL.slot() % C.roundSlots) * SOL.slotMs()) / 1000)} s</span></li>`).join('');
+}
+sched(); setInterval(sched, 1000);
+
+/* ---------- wallet lookup (real) ---------- */
+$('#wform').addEventListener('submit', (e) => { e.preventDefault(); const a = $('#waddr').value.trim(); if (B58.ok(a)) location.hash = 'wallet/' + a; else { $('#wout').innerHTML = '<p style="color:var(--bad)">That is not a Solana address.</p>'; } });
+async function lookup(addr) {
+  const out = $('#wout');
+  out.innerHTML = `<div class="panel"><div class="body"><p class="muted">Reading the registry for <span class="mono">${NN.short(addr, 6, 6)}</span>.</p><div class="skel" style="height:80px;margin-top:var(--s3)"></div><p class="t-small faint" id="wprog" style="margin-top:var(--s3)"></p></div></div>`;
+  try {
+    const all = await REG.load(); let done = 0;
+    const mine = await REG.byWallet(addr, () => { const p = $('#wprog'); if (p) p.textContent = `Checked ${NN.int(++done)} of ${NN.int(all.filter((x) => !x.signer).length + done)} claims.`; });
+    if (!mine.length) { out.innerHTML = `<div class="panel"><div class="body"><p class="t-h2">No claim yet.</p><p class="muted" style="margin:8px 0 var(--s4)">${NN.int(all.length)} claims in the registry, none signed by <span class="mono">${NN.short(addr, 6, 6)}</span>. If this is your wallet, the earliest claim is still open to you.</p><a class="btn btn-primary" href="register.html">Register this wallet</a></div></div>`; return; }
+    const f = mine[0];
+    out.innerHTML = `<div class="panel"><div class="body"><span class="chip" data-tone="final"><i></i>Prior</span><p class="t-h1" style="margin:var(--s3) 0 6px">Prior since slot ${NN.int(f.slot)}.</p><p class="muted">${f.time ? UI.utc(f.time) : ''} · commitment <span class="mono">${f.commit.slice(0, 16)}…</span></p><div class="row-btns" style="margin-top:var(--s4)"><a class="btn btn-secondary btn-sm" href="#claim/${f.sig}">Open the claim</a><a class="btn btn-secondary btn-sm" href="verify.html">Verify a claim file</a></div></div></div>
+      <section class="panel" data-flush><header><h2>Every claim by this wallet</h2><span class="aside">Oldest first. Only the first one counts.</span></header><div class="body scroll-x"><table class="table"><thead><tr><th>#</th><th>Slot</th><th>Time</th><th>Commitment</th><th class="r">Tx</th></tr></thead><tbody>${mine.map((e, i) => `<tr data-href="#claim/${e.sig}"><td class="mono">${i + 1}</td><td class="mono">${NN.int(e.slot)}</td><td class="mono">${e.time ? UI.utc(e.time) : '—'}</td><td class="mono">${e.commit.slice(0, 24)}…</td><td class="mono r"><a href="${UI.solscan(e.sig)}" target="_blank" rel="noopener">${NN.short(e.sig, 5, 5)}</a></td></tr>`).join('')}</tbody></table></div></section>`;
+    out.querySelectorAll('tr[data-href]').forEach((tr) => tr.addEventListener('click', (e) => { if (!e.target.closest('a')) location.hash = tr.dataset.href.slice(1); }));
+  } catch (e) { out.innerHTML = '<div class="panel"><div class="body"><p><b>Solana did not answer.</b> <span class="muted">Try again in a moment.</span></p></div></div>'; }
+}
+
+/* ---------- claim detail (real) ---------- */
+async function claimDetail(sig) {
+  const out = $('#cout');
+  out.innerHTML = `<header class="page-head"><div class="title"><h1 class="t-h1">Claim</h1></div><a class="btn btn-secondary btn-sm" href="#claims">All claims</a></header><div class="skel" style="height:240px"></div>`;
+  try {
+    const [t, list] = await Promise.all([REG.tx(sig), REG.load().catch(() => [])]);
+    const e = list.find((x) => x.sig === sig);
+    if (!t || !e) { out.innerHTML = `<header class="page-head"><div class="title"><h1 class="t-h1">Claim</h1></div><a class="btn btn-secondary btn-sm" href="#claims">All claims</a></header><div class="panel"><div class="body"><p class="t-h3">Not a PRIOR claim.</p><p class="muted">This transaction is not in the registry, or it carries no valid prior:v1 memo.</p></div></div>`; return; }
+    e.signer = t.signer;
+    const mine = await REG.byWallet(t.signer).catch(() => [e]), first = mine[0] && mine[0].sig === sig;
+    out.innerHTML = `<header class="page-head"><div class="title"><h1 class="t-h1">Claim</h1><span class="chip" data-tone="${first ? 'final' : 'hot'}"><i></i>${first ? 'Prior' : 'Later'}</span></div><a class="btn btn-secondary btn-sm" href="#claims">All claims</a></header>
+      <div class="figrow"><div><span class="k">Slot</span><span class="v num">${NN.int(t.slot)}</span></div><div><span class="k">Time</span><span class="v num" style="font-size:1.05rem">${t.time ? UI.utc(t.time) : '—'}</span></div><div><span class="k">Round</span><span class="v num"><a href="#anchor/${ROUND(t.slot)}">${NN.int(ROUND(t.slot))}</a></span></div><div><span class="k">Fee</span><span class="v num">${t.fee != null ? NN.int(t.fee) : '—'}<small>lamports</small></span></div></div>
+      <section class="panel"><header><h2>On chain</h2><a class="link t-small" href="${UI.solscan(sig)}" target="_blank" rel="noopener">Solscan</a></header><div class="body"><ul class="list">
+        <li><span class="k">tx</span><span>Transaction</span><span class="mono" style="word-break:break-all">${NN.short(sig, 10, 10)}</span></li>
+        <li><span class="k">by</span><span>Wallet</span><span class="mono"><a href="#wallet/${t.signer}">${NN.short(t.signer, 8, 8)}</a></span></li>
+        <li><span class="k">c</span><span>Commitment</span><span class="mono" style="word-break:break-all">${e.commit}</span></li>
+        <li><span class="k">st</span><span>Status</span><span class="muted">${first ? 'The earliest claim for this wallet.' : `This wallet already claimed in slot ${NN.int(mine[0].slot)}. That one counts.`}</span></li>
+      </ul><p class="t-small faint" style="margin-top:var(--s3)">The commitment is SHA-256 of the claim statement. The key itself stays with the wallet owner until they reveal it.</p></div></section>`;
+  } catch (err2) { out.innerHTML = `<header class="page-head"><div class="title"><h1 class="t-h1">Claim</h1></div></header><div class="panel"><div class="body"><p><b>Solana did not answer.</b> <span class="muted">Try again in a moment.</span></p></div></div>`; }
+}
+
+/* ---------- round detail ---------- */
+function anchorDetail(n) {
+  const out = $('#aout'), cur = NET.now();
+  if (!Number.isFinite(n) || n > cur) { out.innerHTML = `<div class="panel" style="margin-top:var(--s6)"><div class="body"><p class="t-h3">Round ${NN.int(n || 0)} has not started.</p><p class="muted">The current round is ${NN.int(cur)}.</p></div></div>`; return; }
+  const r = NET.rec(n), cs = claimsIn(n), [tone, ph] = phaseOf(n, cur);
+  out.innerHTML = `<header class="page-head"><div class="title"><h1 class="t-h1">Round ${NN.int(n)}</h1><span class="chip" data-tone="${tone}"><i></i>${ph}</span></div><div class="controls"><a class="btn btn-secondary btn-sm" href="#anchor/${n - 1}">‹ Round</a>${n < cur ? `<a class="btn btn-secondary btn-sm" href="#anchor/${n + 1}">Round ›</a>` : ''}</div></header>
+    <div class="figrow"><div><span class="k">Solana slots</span><span class="v num" style="font-size:1.15rem">${NN.int(r.firstSlot)} to ${NN.int(r.lastSlot)}</span></div><div><span class="k">Leader</span><span class="v num">${r.leaderCode}${r.fallback ? '<small>fallback</small>' : ''}</span></div><div><span class="k">Quorum</span><span class="v num">${Number.isFinite(r.quorum) ? NN.int(r.quorum) : '—'}<small>ms</small></span></div><div><span class="k">Anchored</span><span class="v num">${Number.isFinite(r.anchored) ? NN.int(r.anchored) : '—'}<small>ms</small></span></div></div>
+    <section class="panel"><header><h2>Timeline</h2><span class="aside">ms after slot ${NN.int(r.lastSlot)} · emulated</span></header><div class="body scroll-x" id="adTl"></div></section>
+    <div class="grid-app" style="margin-top:var(--s4)">
+      <section class="panel" data-flush><header><h2>Witnesses</h2><span class="aside">emulated</span></header><div class="body scroll-x"><table class="table"><thead><tr><th>Witness</th><th>Slot seen</th><th>Registry read</th><th>Root signed</th><th>At leader</th><th>In quorum</th></tr></thead><tbody>${r.rows.map((w) => `<tr><td class="mono">${w.name}</td>${w.down ? '<td colspan="5" class="muted">Down</td>' : `<td class="mono">${NN.num(w.seen)}</td><td class="mono">${NN.num(w.gathered)}</td><td class="mono">${NN.num(w.signed)}</td><td class="mono">${Number.isFinite(w.arrive) ? NN.num(w.arrive) : 'cut off'}</td><td>${w.late || !Number.isFinite(w.arrive) ? '<span class="chip" data-tone="warn"><i></i>No</span>' : '<span class="chip" data-tone="ok"><i></i>Yes</span>'}</td>`}</tr>`).join('')}</tbody></table></div></section>
+      <aside><section class="panel"><header><h2>Root</h2><span class="aside">computed here</span></header><div class="body"><p class="mono" style="word-break:break-all;font-size:.75rem">${claims ? rootOf(n) : 'Reading the registry'}</p><p class="t-small faint" style="margin-top:var(--s3)">SHA-256 hash tree over the ${cs.length === 1 ? 'one claim' : NN.int(cs.length) + ' claims'} that landed in slots ${NN.int(r.firstSlot)} to ${NN.int(r.lastSlot)}.</p>${cs.length ? `<ul class="list" style="margin-top:var(--s3)">${cs.map((e, i) => `<li><span class="k">${i + 1}</span><a class="mono" href="#claim/${e.sig}">${e.commit.slice(0, 12)}…</a><span class="mono muted">${NN.int(e.slot)}</span></li>`).join('')}</ul>` : ''}</div></section></aside>
+    </div>`;
+  NN.timeline($('#adTl'), timelineSpec(r));
+}
+
+loadClaims(); route();
+setInterval(() => { if (!document.hidden && !$('#v-claims').hidden) loadClaims(true); }, 60000);
+</script>
+</body>
+</html>

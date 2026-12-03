@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="site/nattnat.css">
+<style>
+  body{margin:0;padding:40px;background:#222;display:flex;flex-direction:column;gap:40px;align-items:flex-start}
+  .art{position:relative;overflow:hidden;isolation:isolate;background:var(--bg);color:var(--ink);font-family:var(--f-sans)}
+  .art>.horizon,.art>.field{position:absolute;inset:0;z-index:-1}
+  #pfp{width:1000px;height:1000px}#fav{width:180px;height:180px}
+  #banner{width:1500px;height:500px}#og{width:1200px;height:630px}#launch{width:1600px;height:900px}
+  .lock{display:flex;align-items:center;gap:14px;font-weight:700;letter-spacing:-.03em}
+  .lock svg{flex:none}
+  .pill{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line-2);font-family:var(--f-mono);font-weight:600;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .pill i{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+  .shadow{text-shadow:0 2px 30px #0008}
+  /* banner: text right, bottom-left kept empty for the X profile picture */
+  #banner .txt{position:absolute;right:90px;top:84px;width:760px;text-align:right}
+  #banner h1{font-size:84px;line-height:.98;letter-spacing:-.045em;font-weight:650}
+  #banner p{margin-top:22px;font-family:var(--f-mono);font-size:19px;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+  #og .in{position:absolute;inset:56px 64px}
+  #og h1{margin-top:62px;font-size:92px;line-height:.96;letter-spacing:-.045em;font-weight:650}
+  #og p{margin-top:22px;font-size:26px;font-weight:600;letter-spacing:-.02em}
+  #og .ogfoot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:18px}
+  #launch .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:120px}
+  #launch h1{font-size:150px;line-height:.96;letter-spacing:-.045em;font-weight:650}
+  #launch p{margin-top:26px;font-size:40px;font-weight:600;letter-spacing:-.025em}
+  #launch .figs{position:absolute;bottom:70px;left:0;right:0;padding:0;margin:0}
+  #launch .figs dd{font-size:64px}#launch .figs dt{font-size:20px}
+  #launch .pill{position:absolute;top:48px;left:56px;font-size:20px}
+  #launch .lock{position:absolute;top:44px;right:56px;font-size:36px}
+</style>
+</head>
+<body>
+<div class="art" id="pfp"><div class="field" id="pfpField"></div></div>
+<div class="art" id="banner"><div class="horizon" id="bannerSky"></div><div class="txt shadow"><h1 id="bTitle"></h1><p id="bSub"></p></div></div>
+<div class="art" id="og"><div class="horizon" id="ogSky"></div><div class="in shadow"><div class="lock" style="font-size:34px"><span class="markSvg"></span><span class="name"></span></div><h1 id="oTitle"></h1><p id="oSub"></p><div class="ogfoot"><span class="pill"><i></i>Live</span><span id="oDomain"></span></div></div></div>
+<div class="art" id="launch"><div class="horizon" id="launchSky"></div><span class="pill"><i></i>Live</span><div class="lock"><span class="markSvg"></span><span class="name"></span></div><div class="in shadow"><h1 id="lTitle"></h1><p id="lSub"></p></div><dl class="figs" id="lFigs"></dl></div>
+<div class="art" id="fav"><div class="field" id="favField"></div></div>
+<script src="site/nattnat.js"></script>
+<script>
+/* CFG is injected by render.py; this default is for opening the page by hand. */
+const C = window.CFG || { name: 'Kestrel', theme: 'ice', mark: 'orbit', letter: 'K', line1: 'A network', line2: 'at 40 ms.', tagline: 'Nobody sees the order first.',
+  sub: 'The first public network running the Example consensus paper.', domain: 'kestrel.network', figs: [['40', 'ms', 'per slot, p50'], ['5', '× faster', "vs Solana's ~215 ms slot"], ['290', 'ms', 'to finality, p50']] };
+document.documentElement.dataset.theme = C.theme || "ice";
+const MARK_SVG = { orbit: '<svg width="1em" height="1em" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="14" r="9"/><circle cx="14" cy="14" r="3" fill="currentColor" stroke="none"/><path d="M14 1v4M14 23v4" stroke-linecap="round"/></svg>' };
+if (C.markPaths) C.markSvg = `<svg width="1em" height="1em" viewBox="0 0 28 28" fill="currentColor">${C.markPaths.map(([d, a]) => `<path d="${d}" opacity="${a}"/>`).join('')}</svg>`;
+document.querySelectorAll('.markSvg').forEach((e) => (e.innerHTML = C.markSvg || MARK_SVG[C.mark] || `<b style="font-size:1.1em">${C.letter || C.name[0]}</b>`));
+if (C.nameStyle) document.querySelectorAll('.name').forEach((e) => (e.style.cssText = C.nameStyle));
+document.querySelectorAll('.name').forEach((e) => (e.textContent = C.name));
+const $ = (s) => document.querySelector(s);
+$('#bTitle').innerHTML = `${C.line1}<br>${C.line2}`; $('#bSub').textContent = C.sub;
+$('#oTitle').innerHTML = `${C.line1}<br>${C.line2}`; $('#oSub').textContent = C.tagline; $('#oDomain').textContent = C.domain || '';
+$('#lTitle').innerHTML = `${C.line1}<br>${C.line2}`; $('#lSub').textContent = C.tagline;
+$('#lFigs').innerHTML = (C.figs || []).map(([v, u, l]) => `<div><dt>${l}</dt><dd>${v}<span>${u}</span></dd></div>`).join('');
+
+/* emblem: the project mark drawn as light into a density field */
+function emblem(box, size) {
+  const canvas = document.createElement('canvas'); box.appendChild(canvas);
+  const n = 256, f = NN.field(canvas, n, n, NN.theme().heat), g = f.g, c = n / 2;
+  f.begin();
+  g.globalAlpha = .06; g.beginPath(); g.arc(c, c, n * .36, 0, 7); g.fill();
+  g.globalAlpha = 1;
+  if (C.markPaths) {
+    const k = (n * (C.markScale || .62)) / 28; g.save(); g.translate(c - 14 * k, c - 14 * k + n * (C.markShift || 0)); g.scale(k, k);
+    C.markPaths.forEach(([d, a]) => { g.globalAlpha = Math.min(1, a * (C.markGain || 1)); g.fill(new Path2D(d)); }); g.restore(); g.globalAlpha = 1;
+  } else if ((C.mark || 'orbit') === 'orbit') {
+    g.lineWidth = n * .075; g.beginPath(); g.arc(c, c, n * .25, 0, 7); g.stroke();
+    g.beginPath(); g.arc(c, c, n * .085, 0, 7); g.fill();
+    g.lineWidth = n * .07; g.beginPath(); g.moveTo(c, n * .05); g.lineTo(c, n * .16); g.moveTo(c, n * .84); g.lineTo(c, n * .95); g.stroke();
+  } else if (C.mark === 'star') {
+    const k = C.points || 4; g.beginPath();
+    for (let i = 0; i < 2 * k; i++) { const a = (i / (2 * k)) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? n * .1 : n * .34; g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r); }
+    g.fill();
+  } else {
+    g.font = `800 ${n * .52}px ${getComputedStyle(document.body).getPropertyValue('--f-sans')}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(C.letter || C.name[0], c, c + n * .03);
+  }
+  f.present(n * .022, 1.1, .02, 7, 1.1);
+}
+document.fonts.ready.then(() => {
+  emblem($('#pfpField')); emblem($('#favField'));
+  NN.horizon($('#bannerSky'), { still: 12, rimY: .8, tilt: .3 });
+  NN.horizon($('#ogSky'), { still: 9, rimY: .84, tilt: .14 });
+  NN.horizon($('#launchSky'), { still: 7, rimY: .72 });
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.setAttribute('data-ready', '')));
+});
+</script>
+</body>
+</html>

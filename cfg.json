@@ -1,0 +1,44 @@
+{
+ "name": "PRIOR",
+ "theme": "cobalt",
+ "markPaths": [
+  [
+   "M1.5 2.5h5.2v6.2H3.6zM8.1 2.5h5.2v6.2H8.1zM14.7 2.5h5.2v6.2h-5.2zM21.3 2.5h5.2l-2.1 6.2h-3.1z",
+   0.5
+  ],
+  [
+   "M4.4 10.6h8.9v6.4H6.6zM14.7 10.6h8.9L21.4 17h-6.7z",
+   0.75
+  ],
+  [
+   "M7.3 18.9h13.4l-2.6 7.6h-8.2z",
+   1
+  ]
+ ],
+ "markScale": 0.6,
+ "markShift": 0.0,
+ "markGain": 1.0,
+ "nameStyle": "font-weight:800;letter-spacing:.02em",
+ "line1": "Your claim",
+ "line2": "came first.",
+ "tagline": "Ownership that outlives the curve.",
+ "sub": "A hash-based post-quantum key for every Solana wallet.",
+ "domain": "",
+ "figs": [
+  [
+   "1",
+   "tx",
+   "to file your claim"
+  ],
+  [
+   "32",
+   "bytes",
+   "on chain per wallet"
+  ],
+  [
+   "0",
+   "lattices",
+   "hash-based, FIPS 205"
+  ]
+ ]
+}

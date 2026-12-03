@@ -1,0 +1,108 @@
+<!-- @head Docs · PRIOR | How PRIOR works: register a hash-based post-quantum key for your Solana wallet, what goes on chain, what you keep and which claim counts. -->
+<!-- @rail docs -->
+
+<main id="main">
+  <div class="tabs">
+    <div class="wrap">
+      <nav aria-label="Reading"><a href="docs.html" aria-current="page">Docs</a><a href="whitepaper.html">Whitepaper</a><a href="token.html">Token</a><a href="run.html">Run it yourself</a><a href="status.html">Status</a></nav>
+      <div class="end"><label class="search"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 3.5 3.5"/></svg><input placeholder="Search this page" aria-label="Search this page"><span class="mono faint">Ctrl K</span></label></div>
+    </div>
+  </div>
+  <div class="wrap doc">
+    <nav class="doc-nav" aria-label="Sections"><p>On this page</p><a href="#overview">Overview</a><a href="#register">Register</a><a href="#claim-file">The claim file</a><a href="#format">The on-chain format</a><a href="#registry">The registry</a><a href="#rule">Which claim counts</a><a href="#reveal">Reveal</a><a href="#witnesses">Witnesses</a><a href="#limits">Limits</a><a href="#faq">Questions</a><p>More</p><a href="whitepaper.html">Whitepaper</a><a href="token.html">Token</a><a href="run.html">Run it yourself</a><a href="status.html">Status</a></nav>
+    <article class="prose">
+      <p class="eyebrow">Docs</p>
+      <h1>How PRIOR works</h1>
+      <p class="lede">PRIOR binds your Solana wallet to a hash-based post-quantum key and puts a 32-byte commitment to that binding on chain. If ed25519 ever breaks, the slot of your commitment shows the wallet was yours first.</p>
+
+      <h2 id="overview">Overview</h2>
+      <p>Every Solana wallet is an ed25519 key. A large enough quantum computer running Shor's algorithm could compute the secret key from the public key, and then sign anything as that wallet. Nobody knows when that day comes. What can be fixed today is <strong>who held the wallet before it came</strong>.</p>
+      <p>PRIOR does that in one transaction. Your browser makes a fresh SLH-DSA key (NIST FIPS 205, hash-based). Your wallet and the new key sign the same short statement. The SHA-256 of the statement goes on chain in a Memo. You keep the key and the statement in a claim file.</p>
+      <div class="callout">PRIOR records who claimed a wallet first. It does not move, lock or protect funds by itself. Whether an app or Solana itself honors a claim after Q-day is their decision; PRIOR gives them the evidence.</div>
+
+      <h2 id="register">Register</h2>
+      <p>Open <a class="link" href="register.html">Register</a> in a browser with Phantom, Solflare or Backpack. You approve two things in your wallet: a message to sign, which is free, and one transaction, which costs about 0.0000056 SOL. Then download the claim file.</p>
+      <table><thead><tr><th>Step</th><th>Where it runs</th><th>Time</th></tr></thead><tbody>
+      <tr><td>Forge an SLH-DSA-SHA2-128s key</td><td>Your browser</td><td>about 0.2 s</td></tr>
+      <tr><td>Sign the statement with the new key</td><td>Your browser</td><td>about 1 to 2 s</td></tr>
+      <tr><td>Sign the statement with your wallet</td><td>Your wallet</td><td>one approval</td></tr>
+      <tr><td>File the commitment</td><td>Solana mainnet</td><td>one transaction</td></tr>
+      </tbody></table>
+      <p>No wallet at hand? <a class="link" href="register.html?demo">Try the flow without one</a>. A demo claim is never sent.</p>
+
+      <h2 id="claim-file">The claim file</h2>
+      <p>The claim file is a JSON document. It is the only thing that can reveal your key later, and it cannot be rebuilt from your wallet: anyone who breaks ed25519 could rebuild it too. Keep it offline and keep a copy.</p>
+      <table><thead><tr><th>Field</th><th>What it is</th></tr></thead><tbody>
+      <tr><td><code>statement</code></td><td>The text both keys signed: wallet, key type, public key, time.</td></tr>
+      <tr><td><code>commitment</code></td><td>SHA-256 of the statement, hex. This is what is on chain.</td></tr>
+      <tr><td><code>publicKey</code>, <code>secretKey</code></td><td>The SLH-DSA key pair, hex. The public proof leaves <code>secretKey</code> out.</td></tr>
+      <tr><td><code>pqSignature</code></td><td>SLH-DSA signature of the statement, 7&#8239;856 bytes for 128s.</td></tr>
+      <tr><td><code>walletSignature</code></td><td>ed25519 signature of the statement by the wallet, base58.</td></tr>
+      <tr><td><code>tx</code>, <code>slot</code></td><td>The Solana transaction and the slot it landed in.</td></tr>
+      </tbody></table>
+      <div class="codeblock"><header><span>statement</span><button class="copy" data-copy-from="#c-statement">Copy</button></header><pre id="c-statement">PRIOR claim v1
+wallet: 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU
+key: SLH-DSA-SHA2-128s 4f1c…(64 hex)
+time: 2026-12-03T16:12:41.204Z
+I bind this wallet to this post-quantum key.</pre></div>
+
+      <h2 id="format">The on-chain format</h2>
+      <p>A claim is one legacy transaction signed by the wallet. It carries two compute budget instructions and one Memo v1 instruction. The registry account is listed in the Memo instruction as read-only, so every claim shows up when you ask Solana for the registry's transactions.</p>
+      <table><thead><tr><th>Part</th><th>Value</th></tr></thead><tbody>
+      <tr><td>Memo program</td><td><code>Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo</code></td></tr>
+      <tr><td>Registry, read-only</td><td><code><span data-registry>PRiorRegistry111111111111111111111111111111</span></code></td></tr>
+      <tr><td>Memo text</td><td><code>prior:v1:</code> followed by 64 hex characters of SHA-256, 73 bytes</td></tr>
+      <tr><td>Signer and fee payer</td><td>The wallet being claimed</td></tr>
+      <tr><td>Fee</td><td>5&#8239;000 lamports base, about 600 lamports priority</td></tr>
+      </tbody></table>
+      <p>Memo v1 is used on purpose: the newer Memo program requires every listed account to sign, and nobody holds a key for the registry address. It is a plain address that exists only to be referenced.</p>
+
+      <h2 id="registry">The registry</h2>
+      <p>There is no program and no database. The registry is the list of transactions that reference <code><span data-registry>PRiorRegistry111111111111111111111111111111</span></code>, in slot order. Anyone can read it with one RPC call; <a class="link" href="run.html">Run it yourself</a> shows how. Transactions that reference the address without a valid <code>prior:v1:</code> memo are ignored.</p>
+
+      <h2 id="rule">Which claim counts</h2>
+      <p>For each wallet, <strong>the earliest claim that is revealed wins</strong>. Earliest means lowest slot, then lowest transaction signature within a slot. Revealed means someone shows the statement behind the commitment and signs a fresh reveal with its SLH-DSA key.</p>
+      <p>That rule has two useful edges. If you lose a claim file before Q-day, file a new claim: the lost one can never be revealed, so your new one is the earliest that can be. And after Q-day an attacker can file claims for your wallet, but only in slots after yours.</p>
+
+      <h2 id="reveal">Reveal</h2>
+      <p>A reveal is a short statement signed with the post-quantum key. <a class="link" href="verify.html">Verify</a> can make one from your claim file today, so you can see what it looks like.</p>
+      <div class="codeblock"><header><span>reveal</span><button class="copy" data-copy-from="#c-reveal">Copy</button></header><pre id="c-reveal">PRIOR reveal v1
+wallet: 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU
+commitment: 3e47…(64 hex)
+time: 2031-05-01T09:00:00.000Z</pre></div>
+      <p>A verifier checks four things: the statement hashes to an on-chain commitment, that transaction was signed by the wallet, it is the earliest revealed claim for the wallet, and the reveal verifies under the public key in the statement.</p>
+
+      <h2 id="witnesses">Witnesses</h2>
+      <p>Every round of 10 Solana slots, about four seconds, seven witnesses in five regions fold the round's claims into a SHA-256 hash tree and sign the root with SLH-DSA. Five signatures make an anchor. The anchor adds a hash-based timestamp next to Solana's own ordering, so the order of claims holds even if signatures in Solana's history could someday be forged.</p>
+      <div class="callout">The witness network is emulated today: all witnesses run in your browser with real inter-region delays. The roots are computed from the real registry. Claims do not depend on witnesses; the Solana slot is the timestamp.</div>
+
+      <h2 id="limits">Limits</h2>
+      <p>PRIOR is evidence, not custody. It cannot stop a transfer signed with a forged key; only Solana or an app can decide to require a reveal. A claim made after ed25519 breaks proves nothing, which is why it has to come first. And the claim is only as safe as the file that holds your key.</p>
+
+      <h2 id="faq">Questions</h2>
+      <h3>Why hash-based and not lattice keys?</h3>
+      <p>SLH-DSA rests only on the security of hash functions, the most studied and most conservative assumption in cryptography. Lattice schemes are smaller and faster but rest on newer assumptions.</p>
+      <h3>Why only a hash on chain?</h3>
+      <p>An SLH-DSA signature is 7&#8239;856 bytes or more, larger than a Solana transaction. A 32-byte commitment is enough to fix the binding in time, and it keeps your key private until you choose to reveal it.</p>
+      <h3>Can I claim more than one wallet?</h3>
+      <p>Yes. One claim per wallet, each with its own key and file.</p>
+      <h3>Do I need $PRIOR to register?</h3>
+      <p>No. Registering costs only the Solana fee. See <a class="link" href="token.html">Token</a>.</p>
+
+    </article>
+    <nav class="toc" aria-label="On this page"></nav>
+  </div>
+</main>
+
+<!-- @foot -->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+UI.boot(); UI.docs();
+const $ = (s) => document.querySelector(s), C = CONFIG;
+document.querySelectorAll('[data-registry]').forEach((e) => (e.textContent = C.registry));
+
+</script>
+</body>
+</html>

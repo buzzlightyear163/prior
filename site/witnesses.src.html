@@ -1,0 +1,76 @@
+<!-- @head Witnesses · PRIOR | Seven witnesses in five regions sign the hash-tree root of every round. Five of seven make an anchor. -->
+<!-- @rail witnesses -->
+
+<main id="main">
+  <div class="wrap">
+    <header class="page-head">
+      <div class="title"><h1 class="t-h1">Witnesses</h1><span class="chip" data-tone="live"><i></i>Live · emulated</span></div>
+      <div class="controls"><a class="btn btn-secondary btn-sm" href="lab.html#faults">Fault lab</a><a class="btn btn-secondary btn-sm" href="run.html#witness">Run a witness</a></div>
+    </header>
+    <p class="lede" style="margin:-8px 0 var(--s6)">Each round, every witness waits for the round's last Solana slot, reads the registry, folds the claims into a hash tree and signs the root with SLH-DSA. The leader of the term collects the signatures. Five of seven make an anchor.</p>
+    <div class="figrow">
+      <div><span class="k">Witnesses</span><span class="v num">7<small>in 5 regions</small></span></div>
+      <div><span class="k">Quorum</span><span class="v num">5<small>of 7</small></span></div>
+      <div><span class="k">Root signing</span><span class="v num"><span id="fSign">—</span><small>ms p50</small></span></div>
+      <div><span class="k">Leader now</span><span class="v num" id="fLead">—</span></div>
+    </div>
+    <section class="panel" data-flush>
+      <header><h2>Every witness</h2><span class="aside">last 600 rounds, about 40 minutes</span></header>
+      <div class="body scroll-x">
+        <table class="table">
+          <thead><tr><th>Witness</th><th>Region</th><th>Weight</th><th>Status</th><th class="r">In quorum</th><th class="r">Late</th><th class="r">Signing p50</th><th class="r">At leader p50</th><th>Last round</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="9"><div class="skel" style="height:240px"></div></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <div class="grid-app" style="margin-top:var(--s4)">
+      <section class="panel" data-flush>
+        <header><h2>One-way delay between regions</h2><span class="aside">ms, inserted between witnesses</span></header>
+        <div class="body scroll-x"><table class="table" id="lat"></table></div>
+      </section>
+      <aside>
+        <section class="panel"><header><h2>What a witness signs</h2></header><div class="body">
+          <pre class="stmt" style="font-size:.72rem">PRIOR anchor v1
+round: <span id="exRound">…</span>
+slots: <span id="exSlots">…</span>
+root: <span id="exRoot">sha256 hash tree of the claims</span></pre>
+          <p class="t-small faint" style="margin-top:var(--s3)">The root is computed from the real registry. Signing and delivery are emulated in this page.</p>
+        </div></section>
+      </aside>
+    </div>
+    <div class="hint"><span>Last 64 rounds · anchor latency, cool is fast</span><span class="faint" id="hintR"></span></div>
+    <ol class="lastn" id="lastn"></ol>
+    <div style="height:var(--s9)"></div>
+  </div>
+</main>
+
+<!-- @foot -->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script src="pq.js"></script>
+<script>
+UI.boot();
+const $ = (s) => document.querySelector(s), C = CONFIG;
+const tone = { ok: 'ok', down: 'warn', 'cut off': 'warn', slow: 'hot' };
+const codes = C.regions.map((r) => r[0]);
+$('#lat').innerHTML = `<thead><tr><th></th>${codes.map((c) => `<th class="r">${c}</th>`).join('')}</tr></thead><tbody>${NET.LAT.map((row, i) => `<tr><td class="mono">${codes[i]}</td>${row.map((v, j) => `<td class="mono r${i === j ? ' faint' : ''}">${v}</td>`).join('')}</tr>`).join('')}</tbody>`;
+let claims = [];
+REG.load().then((l) => (claims = l)).catch(() => {});
+function render() {
+  const ns = NET.nodes(), cur = NET.now(), lead = NET.rec(cur);
+  $('#fSign').textContent = NN.int(NET.stats(200).signP50);
+  $('#fLead').textContent = `${lead.leaderCode} · ${NET.W[lead.leader] ? NET.W[lead.leader].name : '—'}`;
+  $('#rows').innerHTML = ns.map((w) => `<tr><td class="mono">${w.name}</td><td>${w.code} <span class="muted">${w.city}</span></td><td class="mono">${w.weight}</td><td><span class="chip" data-tone="${tone[w.status]}"><i></i>${w.status === 'ok' ? 'Signing' : w.status[0].toUpperCase() + w.status.slice(1)}</span></td><td class="mono r">${NN.int(w.inQuorum)}</td><td class="mono r">${NN.int(w.late)}</td><td class="mono r">${NN.int(w.signP50)} ms</td><td class="mono r">${Number.isFinite(w.arriveP50) ? NN.int(w.arriveP50) + ' ms' : '—'}</td><td class="mono">${w.last.down ? 'down' : Number.isFinite(w.last.arrive) ? (w.last.late ? 'late' : 'in quorum') : 'cut off'}</td></tr>`).join('');
+  const done = cur - 1, r = NET.rec(done);
+  $('#exRound').textContent = NN.int(done); $('#exSlots').textContent = `${NN.int(r.firstSlot)} to ${NN.int(r.lastSlot)}`;
+  const mine = claims.filter((e) => Math.floor(e.slot / C.roundSlots) === done).map((e) => e.commit);
+  $('#exRoot').textContent = UI.root(mine);
+  const xs = Array.from({ length: 64 }, (_, i) => NET.rec(cur - 64 + i).anchored);
+  NN.lastN($('#lastn'), xs.map((a) => (Number.isFinite(a) ? Math.min(1, Math.max(0, (a - 1200) / 1200)) : 1)));
+  $('#hintR').textContent = `rounds ${NN.int(cur - 64)} to ${NN.int(cur - 1)}`;
+}
+render(); setInterval(render, 2000);
+</script>
+</body>
+</html>

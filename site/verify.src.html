@@ -1,0 +1,132 @@
+<!-- @head Verify · PRIOR | Check a PRIOR claim file: both signatures, the commitment and its slot on Solana. Everything runs in your browser. -->
+<!-- @rail verify -->
+
+<main id="main">
+  <div class="wrap">
+    <header class="page-head">
+      <div class="title"><h1 class="t-h1">Verify</h1><span class="chip" data-tone="final"><i></i>Runs in your browser</span></div>
+    </header>
+    <p class="lede" style="margin:-8px 0 var(--s6)">Drop a claim file to check every part of it: the statement, both signatures, the commitment and the slot it landed in. Nothing is uploaded.</p>
+
+    <div class="grid-app">
+      <section>
+        <label class="drop" id="drop" for="file">
+          <span class="t-h3" style="color:var(--ink)">Drop a claim file</span>
+          <span class="t-small">or click to choose one. A public proof works too.</span>
+          <input type="file" id="file" accept=".json,application/json" hidden>
+        </label>
+        <details style="margin-top:var(--s3)"><summary class="t-small muted" style="cursor:pointer">Paste the JSON instead</summary><textarea class="textarea" id="paste" placeholder='{ "prior": "claim-v1", … }' style="margin-top:var(--s3)"></textarea><button class="btn btn-secondary btn-sm" id="pasteBtn" style="margin-top:8px">Check it</button></details>
+
+        <div id="result" hidden style="margin-top:var(--s5)">
+          <section class="panel">
+            <div class="body">
+              <span class="chip" id="vChip"><i></i>Checking</span>
+              <p class="big-verdict" id="verdict" style="margin:var(--s3) 0 6px">Checking.</p>
+              <p class="muted" id="vNote"></p>
+            </div>
+          </section>
+          <section class="panel" data-flush>
+            <header><h2>Checks</h2><span class="aside" id="vTime"></span></header>
+            <div class="body scroll-x"><table class="table checks"><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody id="checks"></tbody></table></div>
+          </section>
+          <section class="panel" id="revealPanel" hidden>
+            <header><h2>Reveal</h2><span class="aside">what you would do after Q-day</span></header>
+            <div class="body">
+              <p class="muted t-small">Sign a fresh reveal with your post-quantum key. It proves you hold the key behind the commitment today, without your wallet.</p>
+              <div class="row-btns" style="margin-top:var(--s3)"><button class="btn btn-primary btn-sm" id="revealBtn">Sign a reveal</button></div>
+              <pre class="stmt" id="revealOut" style="margin-top:var(--s3)" hidden></pre>
+            </div>
+          </section>
+        </div>
+      </section>
+      <aside>
+        <section class="panel">
+          <header><h2>Look up a wallet</h2></header>
+          <form class="body" id="wform" style="display:flex;gap:8px"><input class="input" id="waddr" placeholder="Wallet address" aria-label="Wallet address" spellcheck="false"><button class="btn btn-secondary">Look up</button></form>
+        </section>
+        <section class="panel">
+          <header><h2>What is checked</h2></header>
+          <div class="body">
+            <ul class="list">
+              <li><span class="k">01</span><span>Statement is a PRIOR claim v1</span><span></span></li>
+              <li><span class="k">02</span><span>SHA-256 of it equals the commitment</span><span></span></li>
+              <li><span class="k">03</span><span>SLH-DSA signature, FIPS 205</span><span></span></li>
+              <li><span class="k">04</span><span>ed25519 signature of the wallet</span><span></span></li>
+              <li><span class="k">05</span><span>Commitment found on Solana</span><span></span></li>
+              <li><span class="k">06</span><span>Signed by that wallet, earliest first</span><span></span></li>
+            </ul>
+            <p class="t-small faint" style="margin-top:var(--s3)">After Q-day an ed25519 signature proves nothing, so the slot carries the claim: it was filed before anyone could forge one.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <div style="height:var(--s9)"></div>
+  </div>
+</main>
+
+<!-- @foot -->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script src="pq.js"></script>
+<script>
+UI.boot();
+const $ = (s) => document.querySelector(s), enc = new TextEncoder();
+let claim = null;
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach((k) => drop.addEventListener(k, (e) => { e.preventDefault(); drop.dataset.over = ''; }));
+['dragleave', 'drop'].forEach((k) => drop.addEventListener(k, (e) => { e.preventDefault(); delete drop.dataset.over; }));
+drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) f.text().then(run); });
+$('#file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) f.text().then(run); });
+$('#pasteBtn').onclick = () => run($('#paste').value);
+$('#wform').addEventListener('submit', (e) => { e.preventDefault(); const a = $('#waddr').value.trim(); if (B58.ok(a)) location.href = 'app.html#wallet/' + a; else $('#waddr').setCustomValidity('Not a Solana address'), $('#waddr').reportValidity(); });
+
+function verdict(tone, title, note) { const c = $('#vChip'); c.dataset.tone = tone; c.lastChild.textContent = { final: 'Prior', ok: 'Valid', warn: 'Not valid', hot: 'Checking', live: 'Later' }[tone] || 'Result'; $('#verdict').textContent = title; $('#vNote').innerHTML = note || ''; }
+function rows(list) { $('#checks').innerHTML = list.map((x) => `<tr><td>${x.k}</td><td><span class="chip" data-tone="${x.ok === null ? 'hot' : x.ok ? 'ok' : 'warn'}"><i></i>${x.ok === null ? 'Reading' : x.ok ? 'Pass' : 'Fail'}</span></td><td class="muted" style="white-space:normal">${x.note || ''}</td></tr>`).join(''); }
+
+async function run(text) {
+  $('#result').hidden = false; $('#revealPanel').hidden = true; $('#revealOut').hidden = true;
+  verdict('hot', 'Checking.', ''); rows([]);
+  try { claim = JSON.parse(text); } catch (e) { verdict('warn', 'Not a claim file.', 'This is not valid JSON.'); return; }
+  if (!claim || claim.prior !== 'claim-v1') { verdict('warn', 'Not a claim file.', 'A PRIOR claim file starts with "prior": "claim-v1".'); return; }
+  const t0 = performance.now();
+  const list = await CLAIM.check(claim);
+  const offline = list.every((x) => x.ok);
+  $('#vTime').textContent = `${NN.int(performance.now() - t0)} ms in this browser`;
+  if (claim.demo) { list.push({ k: 'On Solana', ok: false, note: 'Demo claim. It was never sent.' }); rows(list); verdict(offline ? 'ok' : 'warn', offline ? 'Valid, but a demo.' : 'Not valid.', offline ? 'Every signature checks out. A demo claim was never filed, so it holds no slot.' : 'One or more checks failed.'); return reveal(); }
+  if (!offline) { rows(list); verdict('warn', 'Not valid.', 'One or more checks failed. The file may be damaged or edited.'); return; }
+  list.push({ k: 'On Solana', ok: null, note: 'Looking for the commitment in the registry.' }); rows(list);
+  try {
+    const found = await REG.find(claim.commitment);
+    if (!found.length) { list[list.length - 1] = { k: 'On Solana', ok: false, note: 'No registry transaction carries this commitment.' }; rows(list); verdict('warn', 'Not on chain.', 'The signatures are valid, but this claim was never filed. Register again to get a slot.'); return reveal(); }
+    const t = await REG.tx(found[0].sig);
+    const own = t && t.signer === claim.wallet;
+    list[list.length - 1] = { k: 'On Solana', ok: own, note: own ? `Slot ${NN.int(t.slot)} · <a class="link mono" href="${UI.solscan(t.sig)}" target="_blank" rel="noopener">${NN.short(t.sig, 6, 6)}</a>` : `Filed by ${NN.short(t ? t.signer : '?', 6, 6)}, not by this wallet.` };
+    rows(list);
+    if (!own) { verdict('warn', 'Filed by another wallet.', 'Only a claim signed by the wallet itself counts.'); return; }
+    list.push({ k: 'Earliest for this wallet', ok: null, note: 'Reading every claim of this wallet.' }); rows(list);
+    const mine = await REG.byWallet(claim.wallet);
+    const first = mine[0] && mine[0].commit === claim.commitment;
+    list[list.length - 1] = { k: 'Earliest for this wallet', ok: first, note: first ? `First of ${mine.length === 1 ? 'one claim' : NN.int(mine.length) + ' claims'}.` : `An earlier claim exists, from slot ${NN.int(mine[0].slot)}. It wins if it is ever revealed.` };
+    rows(list);
+    verdict(first ? 'final' : 'live', first ? `Prior since slot ${NN.int(t.slot)}.` : `Valid, filed in slot ${NN.int(t.slot)}.`, first ? `${t.time ? UI.utc(t.time) + '. ' : ''}This wallet was bound to <span class="mono">${claim.alg}</span> before anyone could forge its signature.` : 'This claim is real but not the earliest for the wallet.');
+  } catch (e) { list[list.length - 1] = { k: 'On Solana', ok: false, note: 'Solana did not answer. Try again in a moment.' }; rows(list); verdict('ok', 'Valid file.', 'Both signatures and the commitment check out. Solana did not answer, so the slot is not confirmed yet.'); }
+  reveal();
+}
+function reveal() {
+  if (!claim || !claim.secretKey) return;
+  $('#revealPanel').hidden = false;
+  $('#revealBtn').onclick = async () => {
+    const b = $('#revealBtn'); b.disabled = true; b.textContent = 'Signing';
+    const st = CLAIM.parse(claim.statement), text = CLAIM.reveal({ wallet: claim.wallet, commitment: claim.commitment, time: Date.now() });
+    const s = await PQLIB.sign(st.alg, enc.encode(text), HEX.dec(claim.secretKey));
+    const v = await PQLIB.verify(st.alg, s.signature, enc.encode(text), HEX.dec(st.publicKey));
+    const out = $('#revealOut'); out.hidden = false;
+    out.textContent = `${text}\n\nsignature: ${st.alg}, ${NN.int(s.signature.length)} bytes, signed in ${NN.int(s.ms)} ms\nverifies against the committed key: ${v.ok ? 'yes' : 'no'}`;
+    b.disabled = false; b.textContent = 'Download reveal';
+    b.onclick = () => UI.download(`prior-reveal-${claim.wallet.slice(0, 6)}.json`, JSON.stringify({ prior: 'reveal-v1', reveal: text, alg: st.alg, publicKey: st.publicKey, statement: claim.statement, commitment: claim.commitment, signature: HEX.enc(s.signature) }, null, 2));
+  };
+}
+</script>
+</body>
+</html>

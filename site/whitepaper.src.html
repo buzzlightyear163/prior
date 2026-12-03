@@ -1,0 +1,99 @@
+<!-- @head Whitepaper · PRIOR | PRIOR: a hash-based priority registry for Solana wallets. Commit before Q-day, reveal after, with NIST FIPS 205 keys. -->
+<!-- @rail docs -->
+
+<main id="main">
+  <div class="tabs">
+    <div class="wrap">
+      <nav aria-label="Reading"><a href="docs.html">Docs</a><a href="whitepaper.html" aria-current="page">Whitepaper</a><a href="token.html">Token</a><a href="run.html">Run it yourself</a><a href="status.html">Status</a></nav>
+      <div class="end"><label class="search"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 3.5 3.5"/></svg><input placeholder="Search this page" aria-label="Search this page"><span class="mono faint">Ctrl K</span></label></div>
+    </div>
+  </div>
+  <div class="wrap doc">
+    <nav class="doc-nav" aria-label="Sections"><p>On this page</p><a href="#abstract">Abstract</a><a href="#threat">1 Threat model</a><a href="#background">2 Background</a><a href="#protocol">3 Protocol</a><a href="#anchoring">4 Witness anchoring</a><a href="#analysis">5 Analysis</a><a href="#measurements">6 Measurements</a><a href="#references">7 References</a><p>More</p><a href="docs.html">Docs</a><a href="token.html">Token</a><a href="run.html">Run it yourself</a><a href="status.html">Status</a></nav>
+    <article class="prose">
+      <p class="eyebrow">Whitepaper · version 1 · December 2026</p>
+      <h1>PRIOR: a hash-based priority registry for Solana wallets</h1>
+      <p class="lede">We describe a registry in which Solana wallets commit to a hash-based post-quantum key before a quantum attack on ed25519 exists, and reveal it after. The design applies the commit–delay–reveal idea of Stewart et al. to Solana, with keys from NIST FIPS 205 and a single Memo transaction per claim.</p>
+
+      <div class="callout">Two papers stand behind PRIOR. This page is our own. The second is <a class="link" href="https://doi.org/10.1098/rsos.180410" target="_blank" rel="noopener">Committing to quantum resistance</a> by I. Stewart, D. Ilie, A. Zamyatin, S. Werner, M. F. Torshizi and W. J. Knottenbelt, Royal Society Open Science, 2018. PRIOR is an independent build, not affiliated with its authors.</div>
+
+      <h2 id="abstract">Abstract</h2>
+      <p>A cryptographically relevant quantum computer would recover any ed25519 secret key from its public key. On Solana every account address is such a public key, so on that day ownership could no longer be shown by a signature. PRIOR lets a wallet fix its ownership in advance: it binds the wallet to a fresh SLH-DSA key and publishes SHA-256 of that binding on chain. The publication is ordered by Solana before any forger exists. After the attack, the owner reveals the key; the earliest revealed commitment for a wallet decides who held it.</p>
+
+      <h2 id="threat">1 Threat model</h2>
+      <p>We assume an adversary who, from some unknown time T on, can compute the ed25519 secret key of any public key it sees, and so can sign any message as any wallet. Before T the adversary cannot forge signatures. We assume SHA-256 and the hash functions inside SLH-DSA stay secure after T: Grover's algorithm gives only a square-root speedup against them. SLH-DSA-SHA2-128s targets NIST security category 1: at least as hard to break as a key search on AES-128, a level defined with quantum search in mind.</p>
+      <p>We do not assume the adversary can rewrite Solana's history before T. Section 4 adds a hash-based anchor for the case where signatures inside that history could be forged after T.</p>
+
+      <h2 id="background">2 Background</h2>
+      <p><strong>Commit, delay, reveal.</strong> Stewart et al. proposed that Bitcoin users publish a commitment to a quantum-resistant key while ECDSA is still safe, and reveal it later to move funds. Because the commitment predates the adversary, it cannot have been made by him. Ilie, Knottenbelt and Stewart later refined the delay so that each user can choose it.</p>
+      <p><strong>SLH-DSA.</strong> FIPS 205 standardizes SLH-DSA, the stateless hash-based signature scheme derived from SPHINCS+. Its security rests only on properties of the underlying hash function. The 128s parameter set has a 32-byte public key, a 64-byte secret key and a 7&#8239;856-byte signature.</p>
+
+      <h2 id="protocol">3 Protocol</h2>
+      <h3>3.1 Claim</h3>
+      <p>The owner of wallet <code>w</code> generates an SLH-DSA key pair <code>(pk, sk)</code> and forms the statement <code>S = "PRIOR claim v1" ‖ w ‖ alg ‖ pk ‖ t</code>, in the exact text form given in the docs. Both <code>w</code> and <code>sk</code> sign <code>S</code>.</p>
+      <h3>3.2 Commitment</h3>
+      <p>The commitment is <code>c = SHA-256(S)</code>. It hides <code>pk</code> until the reveal and binds <code>w</code>, <code>pk</code> and <code>t</code> together.</p>
+      <h3>3.3 Filing</h3>
+      <p>The wallet signs and pays for one transaction carrying the memo <code>prior:v1:c</code> and the read-only registry account <code><span data-registry>PRiorRegistry111111111111111111111111111111</span></code>. Solana orders it into slot <code>s</code>. The claim is the pair <code>(c, s)</code> together with the transaction signer.</p>
+      <h3>3.4 Ordering rule</h3>
+      <p>For each wallet, claims are ordered by slot, then by transaction signature. The winning claim is the first one in that order that is revealed. A claim whose statement is never shown can never win, which lets an owner replace a lost key before T by filing again.</p>
+      <h3>3.5 Reveal</h3>
+      <p>To reveal, the owner publishes <code>S</code> and a fresh signature with <code>sk</code> over <code>"PRIOR reveal v1" ‖ w ‖ c ‖ t'</code>. A verifier checks <code>SHA-256(S) = c</code>, that the transaction carrying <code>c</code> was signed by <code>w</code>, the ordering rule, and the reveal signature under <code>pk</code>.</p>
+
+      <h2 id="anchoring">4 Witness anchoring</h2>
+      <p>Time is cut into rounds of 10 slots. After a round's last slot is confirmed, each of seven witnesses reads the registry, builds a SHA-256 hash tree over the round's commitments (leaf <code>H(0x00 ‖ c)</code>, node <code>H(0x01 ‖ l ‖ r)</code>), signs the root with SLH-DSA and sends it to the round's leader. Leadership moves between five regions every 15 rounds. When the leader holds five matching signatures it posts the anchor. If the leader is silent for 1.5 s, the next region takes the round.</p>
+      <p>An anchor is a second, hash-based record of order. It matters only in the unlikely case that ed25519 signatures inside Solana's own history could be forged after T to present a different past.</p>
+      <div class="callout">Today the witness network is emulated in the browser, with one-way delays between regions of 35 to 162 ms. The roots it signs are computed from the real registry.</div>
+
+      <h2 id="analysis">5 Analysis</h2>
+      <h3>5.1 Before T</h3>
+      <p>Only the owner of <code>w</code> can file a claim for <code>w</code>, since the transaction must be signed by <code>w</code>. A third party who sees <code>c</code> learns nothing about <code>pk</code>.</p>
+      <h3>5.2 After T</h3>
+      <p>The adversary can file claims for any wallet, but only in slots after T. An owner who filed before T holds an earlier slot, and only the owner can reveal that claim, because only the owner holds <code>sk</code>. A forged ed25519 signature on a statement proves nothing after T, which is why the slot, not the signature, carries the claim.</p>
+      <h3>5.3 Hash strength</h3>
+      <p>Finding a second statement with the same commitment requires a SHA-256 second preimage. Forging a reveal requires breaking SLH-DSA, which reduces to the hash function. Both remain hard against quantum adversaries.</p>
+      <h3>5.4 What PRIOR does not do</h3>
+      <p>PRIOR does not hold, move or freeze assets, and it does not change Solana. It produces evidence that a protocol, an app or a court can choose to honor. Its value grows with the number of wallets that claim before T.</p>
+
+      <h2 id="measurements">6 Measurements</h2>
+      <p>Measured in this browser and in the emulated network while you read:</p>
+      <table><thead><tr><th>Quantity</th><th>Value</th></tr></thead><tbody id="meas"><tr><td colspan="2" class="muted">Measuring.</td></tr></tbody></table>
+
+      <h2 id="references">7 References</h2>
+      <ol>
+        <li>NIST. <a class="link" href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf" target="_blank" rel="noopener">FIPS 205: Stateless Hash-Based Digital Signature Standard</a>. 2024.</li>
+        <li>I. Stewart, D. Ilie, A. Zamyatin, S. Werner, M. F. Torshizi, W. J. Knottenbelt. <a class="link" href="https://doi.org/10.1098/rsos.180410" target="_blank" rel="noopener">Committing to quantum resistance: a slow defence for Bitcoin against a fast quantum computing attack</a>. Royal Society Open Science 5(6), 2018.</li>
+        <li>D. I. Ilie, W. J. Knottenbelt, I. Stewart. <a class="link" href="https://ia.cr/2020/187" target="_blank" rel="noopener">Committing to Quantum Resistance, Better</a>. Mathematical Research for Blockchain Economy, 2020.</li>
+        <li><a class="link" href="https://thequantuminsider.com/2025/01/04/solana-takes-a-step-toward-pqc-era-with-quantum-resistant-vault/" target="_blank" rel="noopener">Solana Winternitz Vault</a>: hash-based one-time keys on Solana. 2025.</li>
+        <li><a class="link" href="https://www.helius.dev/blog/solana-post-quantum-cryptography" target="_blank" rel="noopener">What would Solana need to change to become quantum resistant?</a> Helius research.</li>
+        <li><a class="link" href="https://eips.ethereum.org/EIPS/eip-8450" target="_blank" rel="noopener">EIP-8450: Post-Quantum Validator Key Registry</a>. A related registry design for Ethereum validators.</li>
+        <li><a class="link" href="https://github.com/paulmillr/noble-post-quantum" target="_blank" rel="noopener">noble-post-quantum</a>: the JavaScript FIPS 205 implementation PRIOR runs in your browser.</li>
+      </ol>
+
+    </article>
+    <nav class="toc" aria-label="On this page"></nav>
+  </div>
+</main>
+
+<!-- @foot -->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+UI.boot(); UI.docs();
+const $ = (s) => document.querySelector(s), C = CONFIG;
+document.querySelectorAll('[data-registry]').forEach((e) => (e.textContent = C.registry));
+
+const s = NET.stats();
+$('#meas').innerHTML = [
+  ['Anchor latency, p50 and p90, last 600 rounds, emulated', `${NN.int(s.anchorP50)} ms · ${NN.int(s.anchorP90)} ms`],
+  ['Quorum reached, p50, emulated', `${NN.int(s.quorumP50)} ms`],
+  ['Root signing per witness, p50, emulated', `${NN.int(s.signP50)} ms`],
+  ['Leader fallbacks in the last 600 rounds, emulated', NN.int(s.fallbacks)],
+  ['Solana slot pace seen from this browser', `${NN.int(SOL.slotMs())} ms`],
+  ['SLH-DSA-SHA2-128s signature size', '7 856 bytes'],
+].map(([k, v]) => `<tr><td>${k}</td><td class="mono">${v}</td></tr>`).join('');
+
+</script>
+</body>
+</html>

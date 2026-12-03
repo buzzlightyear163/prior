@@ -1,0 +1,90 @@
+<!-- @head Status · PRIOR | Live checks of everything PRIOR depends on: Solana RPC, the registry, the cryptography in your browser and the witness network. -->
+<!-- @rail status -->
+
+<main id="main">
+  <div class="wrap">
+    <header class="page-head">
+      <div class="title"><h1 class="t-h1">Status</h1><span class="chip" id="overall" data-tone="hot"><i></i>Checking</span></div>
+      <button class="btn btn-secondary btn-sm" id="again">Check again</button>
+    </header>
+    <p class="lede" style="margin:-8px 0 var(--s6)">Every check runs from your browser, right now. Nothing here is a cached badge.</p>
+    <div class="figrow">
+      <div><span class="k">Solana slot</span><span class="v num" id="fSlot">—</span></div>
+      <div><span class="k">Slot pace</span><span class="v num"><span id="fPace">—</span><small>ms</small></span></div>
+      <div><span class="k">Signatures in quorum</span><span class="v num"><span id="fUp">—</span><small>% of all, last 600</small></span></div>
+      <div><span class="k">Anchors missed</span><span class="v num"><span id="fMiss">—</span><small>of 600</small></span></div>
+    </div>
+    <section class="panel" data-flush>
+      <header><h2>Checks</h2><span class="aside" id="when"></span></header>
+      <div class="body scroll-x"><table class="table checks"><thead><tr><th>Part</th><th>Check</th><th>Result</th><th class="r">Time</th><th>Detail</th></tr></thead><tbody id="checks"></tbody></table></div>
+    </section>
+    <div class="grid-app" style="margin-top:var(--s4)">
+      <section class="panel" data-flush>
+        <header><h2>Saved measurements</h2><span class="aside">on this device</span></header>
+        <div class="body scroll-x"><table class="table"><thead><tr><th>When</th><th>What</th><th>Result</th></tr></thead><tbody id="saved"></tbody></table></div>
+      </section>
+      <aside>
+        <section class="panel"><header><h2>Witnesses</h2><a class="link t-small" href="witnesses.html">All</a></header><div class="body"><ul class="list" id="wits"></ul></div></section>
+      </aside>
+    </div>
+    <div style="height:var(--s9)"></div>
+  </div>
+</main>
+
+<!-- @foot -->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script src="pq.js"></script>
+<script>
+UI.boot();
+const $ = (s) => document.querySelector(s), C = CONFIG, enc = new TextEncoder();
+const rows = [];
+const paint = () => { $('#checks').innerHTML = rows.map((r) => `<tr><td class="muted">${r.part}</td><td>${r.k}</td><td><span class="chip" data-tone="${r.ok === null ? 'hot' : r.ok ? 'ok' : 'warn'}"><i></i>${r.ok === null ? 'Running' : /Browser|Witnesses/.test(r.part) ? (r.ok ? 'Pass' : 'Fail') : r.ok ? 'Up' : 'Down'}</span></td><td class="mono r">${r.ms != null ? NN.int(r.ms) + ' ms' : ''}</td><td class="muted" style="white-space:normal">${r.note || ''}</td></tr>`).join(''); };
+async function timed(part, k, fn) {
+  const r = { part, k, ok: null }; rows.push(r); paint();
+  const t0 = performance.now();
+  try { r.note = await fn(); r.ok = true; } catch (e) { r.ok = false; r.note = UI.esc(e.message || String(e)); }
+  r.ms = performance.now() - t0; paint(); return r;
+}
+async function rpcAt(url, method, params = []) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+  const res = await fetch(url, { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  clearTimeout(to); const j = await res.json(); if (j.error) throw new Error(j.error.message); return j.result;
+}
+async function run() {
+  rows.length = 0; $('#overall').dataset.tone = 'hot'; $('#overall').lastChild.textContent = 'Checking';
+  const jobs = [
+    ...C.rpc.map((u) => timed('Solana RPC', new URL(u).host, async () => `slot ${NN.int(await rpcAt(u, 'getSlot'))}`)),
+    timed('Registry', 'Read the newest claim', async () => { const p = await REG.page(null, 5); const c = p.find((x) => x.commit); return c ? `latest claim in slot ${NN.int(c.slot)}` : 'readable, no claims yet'; }),
+    timed('Browser', 'SHA-256 known answer', async () => { const h = HEX.enc(PQLIB.sha256(enc.encode('abc'))); if (h !== 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad') throw new Error('wrong digest'); return 'matches FIPS 180-4'; }),
+    timed('Browser', 'ed25519 sign and verify', async () => { const sk = PQLIB.rand(32), m = enc.encode('prior'), s = PQLIB.ed25519.sign(m, sk); if (!PQLIB.ed25519.verify(s, m, PQLIB.ed25519.getPublicKey(sk))) throw new Error('verify failed'); return 'ok'; }),
+    timed('Browser', 'SLH-DSA-SHA2-128f round trip', async () => { const m = enc.encode('prior status'), k = await PQLIB.keygen('SLH-DSA-SHA2-128f'), s = await PQLIB.sign('SLH-DSA-SHA2-128f', m, k.secretKey), v = await PQLIB.verify('SLH-DSA-SHA2-128f', s.signature, m, k.publicKey), bad = s.signature.slice(); bad[100] ^= 1; const v2 = await PQLIB.verify('SLH-DSA-SHA2-128f', bad, m, k.publicKey); if (!v.ok || v2.ok) throw new Error('self test failed'); return `keygen ${NN.int(k.ms)} ms, sign ${NN.int(s.ms)} ms, verify ${NN.num(v.ms)} ms, rejects a flipped bit`; }),
+    timed('Browser', 'Wallets found', async () => { await new Promise((r) => setTimeout(r, 300)); const ws = WALLET.list(); return ws.length ? ws.map((w) => UI.esc(w.name)).join(', ') : 'none in this browser (fine for reading)'; }),
+    timed('Witnesses', 'Network, emulated', async () => { const s = NET.stats(); return `anchor ${NN.int(s.anchorP50)} ms p50, ${NN.int(s.anchorP90)} ms p90, ${s.fallbacks} fallbacks in the last 600 rounds`; }),
+  ];
+  const res = await Promise.all(jobs);
+  const down = res.filter((r) => !r.ok && r.part !== 'Solana RPC').length, rpcUp = res.some((r) => r.part === 'Solana RPC' && r.ok);
+  const ov = $('#overall'); ov.dataset.tone = down || !rpcUp ? 'warn' : 'ok'; ov.lastChild.textContent = down || !rpcUp ? 'Partly down' : 'All systems up';
+  $('#when').textContent = 'checked ' + UI.utc(Date.now());
+  try { const h = JSON.parse(localStorage.getItem('prior.status') || '[]'); h.unshift({ t: Date.now(), ok: !down && rpcUp, rpc: res.filter((r) => r.part === 'Solana RPC').map((r) => [r.k, r.ok, Math.round(r.ms)]) }); localStorage.setItem('prior.status', JSON.stringify(h.slice(0, 20))); } catch (e) {}
+  saved();
+}
+function saved() {
+  let b = [], s = [];
+  try { b = JSON.parse(localStorage.getItem('prior.bench') || '[]'); s = JSON.parse(localStorage.getItem('prior.status') || '[]'); } catch (e) {}
+  const list = [...b.map((x) => ({ t: x.t, what: 'Key bench', res: Object.entries(x.res).map(([a, r]) => `${a.replace('SLH-DSA-SHA2-', '')} sign ${NN.int(r.s)} ms`).join(' · ') })), ...s.map((x) => ({ t: x.t, what: 'Status check', res: (x.ok ? 'All up' : 'Partly down') + ' · ' + x.rpc.map(([h, ok, ms]) => `${h.split('.')[0]} ${ok ? ms + ' ms' : 'down'}`).join(', ') }))].sort((a, b2) => b2.t - a.t).slice(0, 12);
+  $('#saved').innerHTML = list.length ? list.map((x) => `<tr><td class="mono">${UI.utc(x.t).slice(5, 16)}</td><td>${x.what}</td><td class="muted" style="white-space:normal">${x.res}</td></tr>`).join('') : '<tr><td colspan="3" class="muted">Nothing saved yet. Run the key bench in the lab to add one.</td></tr>';
+}
+function live() {
+  $('#fSlot').textContent = NN.int(SOL.slot()); $('#fPace').textContent = NN.int(SOL.slotMs());
+  const ns = NET.nodes(), s = NET.stats();
+  $('#fUp').textContent = NN.num(100 * ns.reduce((a, w) => a + w.inQuorum, 0) / (ns.length * 600), 1);
+  $('#fMiss').textContent = NN.int(s.missed);
+  $('#wits').innerHTML = ns.map((w) => `<li><span class="k">${w.code}</span><span class="mono">${w.name}</span><span class="muted">${NN.num(100 * w.inQuorum / 600, 0)}% in quorum</span></li>`).join('');
+}
+$('#again').onclick = run;
+run(); live(); setInterval(live, 1000);
+</script>
+</body>
+</html>

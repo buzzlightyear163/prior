@@ -1,0 +1,1563 @@
+<!doctype html>
+<html lang="en" data-theme="cobalt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs · PRIOR</title>
+<meta name="description" content="How PRIOR works: register a hash-based post-quantum key for your Solana wallet, what goes on chain, what you keep and which claim counts.">
+<meta name="theme-color" content="#05070c">
+<meta property="og:title" content="Docs · PRIOR">
+<meta property="og:description" content="How PRIOR works: register a hash-based post-quantum key for your Solana wallet, what goes on chain, what you keep and which claim counts.">
+<meta property="og:image" content="og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* nattnat.css — night-net style kit. Theme on <html data-theme="ice|ember|aurora">. */
+@font-face{font-family:"Manrope";font-weight:200 800;font-display:swap;src:url(fonts/manrope.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-weight:100 900;font-display:swap;src:url(fonts/geist-mono.woff2) format("woff2")}
+
+:root{
+  --f-sans:"Manrope",ui-sans-serif,system-ui,sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  --bg:#06070d;--bg-2:#03040a;--surface:#0c0e19;--surface-2:#141729;--surface-3:#1b1f36;
+  --ink:#eceef8;--muted:#a8acc6;--faint:#737893;--line:#b4bce622;--line-2:#b4bce63a;
+  --accent:#6f8cff;--accent-hi:#9db0ff;--accent-ink:#070816;
+  --hot:#b46bff;--warm:#7d6bff;--cool:#dce6ff;--ok:#7fe0b8;--bad:#ff6b8a;
+  --haze:#2a1f7a;
+  --paper:#f3f0ea;--paper-ink:#12121c;--paper-muted:#55546a;--paper-line:#12121c1f;
+  --container:1360px;--edge:clamp(16px,3.2vw,40px);--railw:84px;--off:0px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:72px;--s9:104px;--s10:144px;
+  --r1:8px;--r2:12px;--r3:16px;--r4:22px;
+  --hair:1px;--ease:cubic-bezier(.2,.7,.1,1);
+  --t-hero:clamp(3rem,1.5rem + 5.2vw,7rem);
+  --t-display:clamp(2.4rem,1.3rem + 3.7vw,4.75rem);
+  --t-h1:clamp(2rem,1.3rem + 2.3vw,3.25rem);
+  --t-h2:clamp(1.55rem,1.15rem + 1.3vw,2.25rem);
+  --t-h3:1.25rem;
+  color-scheme:dark;
+}
+html[data-theme=ember]{--accent:#5b84f5;--accent-hi:#8eabff;--hot:#ef3b26;--warm:#ff7d3a;--cool:#dfe6fb;--haze:#2b1d78}
+html[data-theme=cobalt]{--bg:#05070c;--bg-2:#020408;--surface:#0a0f19;--surface-2:#101827;--surface-3:#172235;--ink:#ecf1f8;--muted:#a3adc0;--faint:#6f7a90;--line:#b4c8e622;--line-2:#b4c8e63a;--accent:#3a8cff;--accent-hi:#8cc0ff;--accent-ink:#03101f;--hot:#3fd6ff;--warm:#2f8cff;--cool:#dfe8f3;--haze:#0b2350;--paper:#eef1f5;--paper-ink:#0b1220;--paper-muted:#4d5a70;--paper-line:#0b12201f}
+html[data-theme=aurora]{--bg:#05090b;--bg-2:#020506;--surface:#0a1316;--surface-2:#0f1c20;--surface-3:#15272c;--line:#b4e6e022;--line-2:#b4e6e03a;--accent:#3dd9b0;--accent-hi:#8af0d4;--hot:#3dffc2;--warm:#2fb3c9;--cool:#e0f6f8;--haze:#0b3a45}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 var(--f-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+@media (min-width:900px){:root{--off:calc(var(--railw) + 20px)}}
+img,svg,canvas{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+h1,h2,h3,h4,p{margin:0}
+::selection{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+:focus-visible{outline:2px solid var(--accent-hi);outline-offset:3px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:10px;font-weight:600}
+.skip:focus{top:12px}
+
+/* type */
+.t-hero{font-size:var(--t-hero);line-height:.98;letter-spacing:-.04em;font-weight:650}
+.t-display{font-size:var(--t-display);line-height:1;letter-spacing:-.035em;font-weight:650}
+.t-h1{font-size:var(--t-h1);line-height:1.08;letter-spacing:-.03em;font-weight:620}
+.t-h2{font-size:var(--t-h2);line-height:1.12;letter-spacing:-.025em;font-weight:600}
+.t-h3{font-size:var(--t-h3);line-height:1.25;letter-spacing:-.015em;font-weight:600}
+.t-small{font-size:.875rem;line-height:1.5}
+.t-mono,.mono{font-family:var(--f-mono);font-size:.8125rem;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.muted{color:var(--muted)}.faint{color:var(--faint)}
+.eyebrow{font-size:.8125rem;color:var(--faint);font-weight:500}
+.lede{color:var(--muted);font-size:1.0625rem;line-height:1.6;max-width:56ch}
+.link{color:var(--ink);font-weight:550;border-bottom:1px solid var(--line-2);transition:border-color .2s}
+.link:hover{border-color:var(--ink)}
+
+/* layout */
+.wrap{max-width:calc(var(--container) + var(--off));margin-inline:auto;padding-inline:var(--edge);padding-left:calc(var(--edge) + var(--off))}
+.band{position:relative;padding-block:clamp(72px,9vw,128px)}
+.band.black{background:#000}
+.band.line{border-top:var(--hair) solid var(--line)}
+.bleed{position:relative;isolation:isolate;overflow:hidden}
+.bleed>.field,.bleed>.horizon{position:absolute;inset:0;z-index:-1}
+
+/* background fields */
+.horizon canvas,.field canvas{width:100%;height:100%}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:var(--r2);font-weight:600;font-size:.9375rem;letter-spacing:-.01em;white-space:nowrap;transition:transform .2s var(--ease),background .2s,box-shadow .2s,border-color .2s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{color:var(--accent-ink);background:linear-gradient(180deg,var(--accent-hi),var(--accent) 62%);box-shadow:inset 0 1px 0 #ffffff70,0 10px 30px -10px var(--accent),0 0 0 1px color-mix(in srgb,var(--accent) 60%,#000)}
+.btn-primary:hover{box-shadow:inset 0 1px 0 #ffffff80,0 14px 40px -10px var(--accent),0 0 0 1px var(--accent)}
+.btn-secondary{background:color-mix(in srgb,var(--surface) 82%,transparent);border:var(--hair) solid var(--line-2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.btn-secondary:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent);background:var(--surface-2)}
+.btn-quiet{color:var(--muted)}.btn-quiet:hover{color:var(--ink)}
+.btn-sm{height:32px;padding:0 12px;font-size:.8125rem;border-radius:10px}
+.btn-lg{height:52px;padding:0 24px;font-size:1rem;border-radius:14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* chips, lamps */
+.chip{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px;border-radius:999px;font-size:.75rem;font-weight:600;color:var(--muted);background:var(--surface-2);border:var(--hair) solid var(--line)}
+.chip i{width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.chip[data-tone=live] i{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);animation:nn-pulse 1.6s ease-in-out infinite}
+.chip[data-tone=hot] i{background:var(--hot)}
+.chip[data-tone=final] i{background:var(--cool)}
+.chip[data-tone=ok] i{background:var(--ok)}
+.chip[data-tone=warn] i,.chip[data-tone=fail] i{background:var(--bad)}
+@keyframes nn-pulse{50%{box-shadow:0 0 0 6px transparent}}
+
+/* rail nav (desktop) / top bar (mobile) */
+.rail{position:fixed;z-index:50;left:12px;top:12px;bottom:12px;width:var(--railw);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:20px;background:color-mix(in srgb,var(--surface) 72%,transparent);border:var(--hair) solid var(--line);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3)}
+.rail-home{display:grid;place-items:center;width:44px;height:44px;margin-bottom:10px;color:var(--ink)}
+.rail-links{display:flex;flex-direction:column;gap:4px;width:100%}
+.rail-link{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px;border-radius:12px;color:var(--faint);font-size:.6875rem;font-weight:550;transition:color .2s,background .2s}
+.rail-link svg{width:18px;height:18px}
+.rail-link:hover{color:var(--ink)}
+.rail-link[aria-current]{color:var(--ink);background:var(--surface-3);box-shadow:inset 0 0 0 1px var(--line)}
+.rail-live{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 8px;border-radius:12px;background:var(--surface-2);border:var(--hair) solid var(--line);font-family:var(--f-mono);font-size:.6875rem;line-height:1.3}
+.rail-live b{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}
+.rail-live b i{width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.rail-live[data-status=live] b i{background:var(--hot)}
+.rail-live span{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.menu-btn{display:none}
+.sheet{display:none}
+@media (max-width:899px){
+  .rail{left:0;right:0;top:0;bottom:auto;width:auto;height:64px;flex-direction:row;padding:0 var(--edge);border-radius:0;border-width:0 0 1px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+  .rail-home{display:flex;align-items:center;margin:0;width:auto}
+  .rail-home .word{display:inline}
+  .rail-links{display:none}
+  .rail-live{margin:0 0 0 auto;width:auto;flex-direction:row;align-items:center;gap:8px;padding:7px 12px;border-radius:999px}
+  .rail-live span{display:none}
+  .menu-btn{display:grid;place-items:center;width:40px;height:40px;margin-left:6px}
+  .menu-btn span,.menu-btn span::before{display:block;width:22px;height:1.5px;background:var(--ink);position:relative;transition:transform .3s var(--ease)}
+  .menu-btn span::before{content:"";position:absolute;top:7px}
+  .menu-btn span{transform:translateY(-3.5px)}
+  .menu-btn[aria-expanded=true] span{transform:rotate(45deg)}
+  .menu-btn[aria-expanded=true] span::before{transform:translateY(-7px) rotate(-90deg)}
+  .sheet{position:fixed;inset:64px 0 0;z-index:49;padding:var(--s6) var(--edge);background:var(--bg);overflow:auto}
+  .sheet[data-open]{display:block;animation:nn-fade .25s var(--ease)}
+  .sheet a{display:block;padding:14px 0;border-bottom:1px solid var(--line);font-size:1.5rem;font-weight:600;letter-spacing:-.02em}
+  .sheet a[aria-current]{color:var(--accent-hi)}
+  main{padding-top:64px}
+  main>.hero:first-child{margin-top:-64px}
+}
+@media (min-width:900px){.rail-home .word{display:none}}
+@keyframes nn-fade{from{opacity:0;transform:translateY(-6px)}}
+
+/* section tabs (sticky) */
+.tabs{position:sticky;top:0;z-index:40;border-bottom:var(--hair) solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+.tabs .wrap{display:flex;align-items:center;gap:var(--s4);min-height:56px}
+.tabs nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs nav a{padding:7px 12px;border-radius:10px;font-size:.875rem;font-weight:550;color:var(--muted);white-space:nowrap}
+.tabs nav a:hover{color:var(--ink)}
+.tabs nav a[aria-current]{color:var(--ink);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.tabs .end{margin-left:auto}
+.search{display:flex;align-items:center;gap:8px;height:36px;width:min(320px,40vw);padding:0 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--faint)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:.875rem}
+@media (max-width:899px){.tabs{top:64px}.tabs .search{display:none}}
+
+/* hero */
+.hero{min-height:max(640px,100svh);display:flex;flex-direction:column;justify-content:center;text-align:center;padding-block:120px 40px}
+.hero h1 .mask{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .mask>span{display:inline-block}
+.hero .second{margin-top:var(--s4);font-size:clamp(1.35rem,1rem + 1.1vw,2rem);font-weight:600;letter-spacing:-.025em}
+.hero .sub{margin:var(--s5) auto 0;max-width:42ch;color:var(--muted);font-size:clamp(1rem,.9rem + .35vw,1.1875rem)}
+.hero .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:var(--s6)}
+.figs{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;margin:auto auto 0;padding-top:var(--s8)}
+.figs>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:center;gap:4px;padding:0 clamp(18px,4vw,56px);border-left:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.figs>div:first-child{border:0}
+.figs dd{margin:0;font-size:clamp(1.75rem,1.2rem + 1.6vw,2.6rem);font-weight:650;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.figs dd span{font-size:.45em;font-weight:500;margin-left:3px;color:color-mix(in srgb,var(--ink) 82%,transparent);letter-spacing:0}
+.figs dt{font-size:.8125rem;color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.figs dd,.figs dt{text-shadow:0 1px 18px #0b1030cc,0 0 2px #0b103066}
+.cue{position:absolute;left:50%;bottom:18px;width:1px;height:28px;background:linear-gradient(var(--ink),transparent);opacity:.4;transform:translateX(calc(var(--off)/2))}
+@media (max-width:620px){.figs{grid-template-columns:1fr 1fr 1fr}.figs>div{padding:0 10px}.figs dt{font-size:.75rem;text-align:center}}
+
+/* arrival — once per session; html[data-arrive=run] set by NN.arrive() */
+html[data-arrive=run] [data-arrive]{animation:nn-in .9s var(--ease) both}
+html[data-arrive=run] .mask>[data-arrive]{animation-name:nn-rise;animation-duration:1.1s}
+html[data-arrive=run] [data-arrive=l1]{animation-delay:1.3s}
+html[data-arrive=run] [data-arrive=l2]{animation-delay:1.42s}
+html[data-arrive=run] [data-arrive=sub]{animation-delay:1.65s}
+html[data-arrive=run] [data-arrive=act]{animation-delay:1.85s}
+html[data-arrive=run] [data-arrive=fig]{animation-delay:2.15s}
+html[data-arrive=run] [data-arrive=nav]{animation-delay:.4s}
+@keyframes nn-rise{from{transform:translateY(105%)}}
+@keyframes nn-in{from{opacity:0;transform:translateY(10px);filter:blur(6px)}}
+
+/* section heads */
+.head2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s6);align-items:start;margin-bottom:var(--s7)}
+.head2 .lede{padding-top:.6em}
+@media (max-width:820px){.head2{grid-template-columns:1fr}}
+
+/* steps 01–06 */
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s5);margin:0 0 var(--s7);padding:0;list-style:none}
+.steps li{position:relative;padding-top:var(--s5);opacity:calc(.35 + var(--enter,1) * .65);transform:translateY(calc((1 - var(--enter,1)) * 14px));transition:opacity .3s,transform .3s}
+.steps li::before{content:"";position:absolute;inset:0 0 auto;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--c,var(--accent)),color-mix(in srgb,var(--c,var(--accent)) 40%,transparent))}
+.steps .n{font-family:var(--f-mono);font-size:.75rem;color:var(--faint)}
+.steps .name{display:block;margin:10px 0 8px;font-size:1.25rem;font-weight:620;letter-spacing:-.02em}
+.steps .what{display:block;font-size:.875rem;line-height:1.5;color:var(--muted)}
+@media (max-width:1100px){.steps{grid-template-columns:repeat(3,1fr);row-gap:var(--s6)}}
+@media (max-width:620px){.steps{grid-template-columns:1fr 1fr}}
+
+/* figure frame (live data figure under a section) */
+.figure{border-radius:var(--r4);background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--surface) 60%,var(--bg)));border:1px solid var(--line);padding:var(--s5)}
+.figure figcaption,.figure .cap{display:flex;justify-content:space-between;gap:var(--s4);margin-bottom:var(--s4);font-size:.8125rem;color:var(--muted)}
+.scroll-x{overflow-x:auto;scrollbar-width:thin}
+
+/* timeline svg (NN.timeline) */
+.tl text{font-family:var(--f-mono);font-size:11px;fill:var(--faint)}
+.tl .row{fill:var(--muted);font-size:12px}
+.tl .grid{stroke:var(--line)}.tl .grid.strong{stroke:var(--line-2)}
+.tl .hatch{stroke:color-mix(in srgb,var(--ink) 18%,transparent);stroke-width:1}
+.tl .mark{stroke:var(--ink);stroke-width:1.5}
+.tl .mark.late{stroke:var(--bad)}
+.tl .val{fill:var(--ink);font-size:11px}
+.tl .tag{fill:var(--accent)}.tl .tagtxt{fill:var(--accent-ink);font-size:10px;font-weight:700}
+.tl .exec{fill:var(--cool)}
+.tl .label{fill:var(--muted)}
+
+/* roll (glowing list of names) */
+.roll{--row:clamp(48px,6.4vw,104px);position:relative;width:100%;height:calc(var(--row) * 5);-webkit-mask-image:linear-gradient(#0000,#000 16% 84%,#0000);mask-image:linear-gradient(#0000,#000 16% 84%,#0000)}
+.roll[data-size=md]{--row:clamp(30px,3vw,44px)}
+.roll canvas{width:100%;height:100%}
+.center{text-align:center}.center .lede{margin-inline:auto}
+.sched{list-style:none;margin:var(--s5) 0;padding:0;border-top:1px solid var(--line)}
+.sched li{display:grid;grid-template-columns:56px 1fr auto auto;gap:var(--s4);align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:.875rem}
+.sched .code{font-family:var(--f-mono);font-weight:600}
+.sched .win,.sched .in{font-family:var(--f-mono);font-size:.75rem;color:var(--faint)}
+.panel .sched li{grid-template-columns:44px 1fr auto}.panel .sched .win{display:none}
+
+/* module cards (NN.card) */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s4)}
+.card{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;min-height:340px;padding:var(--s5);border-radius:var(--r3);overflow:hidden;background:#000;border:1px solid var(--line);text-align:center;transform:translateY(calc((1 - var(--enter,1)) * 24px + var(--lift,0px)));transition:transform .5s var(--ease),border-color .3s}
+.card:nth-child(2){--lift:-10px}.card:nth-child(4){--lift:-14px}
+.card:hover{border-color:var(--line-2)}
+.card>.field{position:absolute;inset:0;z-index:-1;transition:transform .8s var(--ease),filter .4s}
+.card:hover>.field{transform:scale(1.04);filter:brightness(1.12)}
+.card .title{font-size:clamp(1.6rem,1.2rem + 1vw,2.1rem);font-weight:650;letter-spacing:-.03em;text-shadow:0 2px 24px #000a}
+.card .body{display:block;max-width:26ch;margin:8px auto 0;font-size:.875rem;line-height:1.45;color:color-mix(in srgb,var(--ink) 86%,transparent);text-shadow:0 1px 12px #000c}
+@media (max-width:1100px){.cards{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}.card{min-height:260px;--lift:0px!important}}
+
+/* measured strip */
+.strip-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--s7);padding-block:var(--s6);border-block:1px solid var(--line)}
+.readings{display:flex;gap:clamp(24px,5vw,72px);margin:0}
+.readings dt{font-size:.8125rem;color:var(--muted)}
+.readings dd{margin:2px 0 0;font-size:clamp(2rem,1.4rem + 1.6vw,2.75rem);font-weight:650;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.readings dd small{font-size:.8125rem;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:6px}
+@media (max-width:980px){.strip-row{grid-template-columns:1fr}.readings{flex-wrap:wrap}}
+
+/* specimen (light paper band) */
+.specimen{background:var(--paper);color:var(--paper-ink);--line:var(--paper-line);--muted:var(--paper-muted);--faint:#8a8898;--ink:var(--paper-ink)}
+.specimen ::selection{background:#12121c22}
+.paper-stage{position:relative;max-width:760px;margin:0 auto}
+.paper-ring{position:relative;aspect-ratio:1;margin:0 auto;max-width:600px;transform:rotate(calc(-4deg + var(--through,.5) * 3deg));box-shadow:0 40px 90px -50px #12121c66,0 0 0 1px #12121c0f;background:#fbfaf7}
+.paper-ring canvas{width:100%;height:100%}
+.paper-ring figcaption{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;font-size:.875rem}
+.paper-by{margin-top:var(--s6);text-align:center;font-size:.8125rem;color:var(--paper-muted)}
+.paper-title{max-width:18ch;margin:var(--s4) auto 0;text-align:center;font-size:var(--t-display);line-height:1.02;letter-spacing:-.035em;font-weight:650}
+.paper-lede{max-width:52ch;margin:var(--s5) auto 0;text-align:center;color:var(--paper-muted);font-size:1.0625rem}
+.paper-actions{display:flex;justify-content:center;align-items:center;gap:var(--s5);margin-top:var(--s6)}
+.btn-ink{background:var(--paper-ink);color:var(--paper);box-shadow:0 12px 30px -14px #12121c}
+.btn-ink:hover{background:#000}
+.link-ink{font-weight:600;border-bottom:1.5px solid var(--paper-ink);padding-bottom:1px}
+
+/* build / run */
+.build{display:grid;grid-template-columns:1fr 1fr;gap:var(--s7) var(--s8)}
+.build .code-line{margin:var(--s3) 0 var(--s5);font-family:var(--f-mono);font-size:clamp(1.25rem,.9rem + 1vw,1.75rem);line-height:1.35;letter-spacing:-.02em;color:var(--ink)}
+.cmd{display:flex;align-items:center;gap:10px;margin:var(--s3) 0 var(--s4);padding:10px 10px 10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-family:var(--f-mono);font-size:.8125rem}
+.cmd code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-btns{display:flex;flex-wrap:wrap;gap:10px}
+.build>*{min-width:0}
+@media (max-width:820px){.build{grid-template-columns:1fr}}
+.copy{height:26px;padding:0 9px;border-radius:8px;font-size:.75rem;font-weight:600;color:var(--muted);background:var(--surface-3);border:1px solid var(--line);white-space:nowrap}
+.copy:hover{color:var(--ink)}.copy[data-done]{color:var(--ok)}
+
+/* CA chip */
+.ca{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:.8125rem}
+.ca b{font-weight:700}.ca .mint{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.ca a{padding:0 8px;color:var(--muted)}.ca a:hover{color:var(--ink)}
+
+/* closing band */
+.close{min-height:520px;display:grid;place-items:center;text-align:center;padding-block:var(--s9)}
+.close .wrap{display:flex;flex-direction:column;align-items:center;gap:var(--s6)}
+
+/* footer */
+.foot{border-top:1px solid var(--line);padding-block:var(--s8) var(--s5)}
+.foot .top{display:flex;justify-content:space-between;gap:var(--s6);flex-wrap:wrap}
+.foot .line{margin:10px 0 var(--s5);color:var(--muted);font-size:.9375rem}
+.foot nav{display:flex;flex-wrap:wrap;gap:var(--s5);font-size:.875rem;color:var(--muted)}
+.foot nav a:hover{color:var(--ink)}
+.foot .base{display:flex;justify-content:space-between;align-items:center;gap:var(--s5);flex-wrap:wrap;margin-top:var(--s8);padding-top:var(--s5);border-top:1px solid var(--line)}
+.foot .base .t-mono{font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+
+/* scroll rail (NN.scrollRail) */
+.srail{position:fixed;z-index:45;right:10px;top:12px;bottom:12px;width:14px;cursor:pointer}
+.srail .track{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.srail .mark{position:absolute;left:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;border:1px solid var(--line-2);background:var(--bg);transition:background .2s,border-color .2s}
+.srail .mark:hover{background:var(--ink)}
+.srail .thumb{position:absolute;left:50%;top:0;width:3px;margin-left:-1.5px;border-radius:3px;background:var(--tone,var(--ink));box-shadow:0 0 12px var(--tone,transparent);transition:background .3s,box-shadow .3s}
+.srail .label{position:absolute;right:14px;top:50%;transform:translate(6px,-50%);white-space:nowrap;font-size:.75rem;font-weight:600;color:var(--ink);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--bg) 80%,transparent)}
+.srail[data-moving] .label{opacity:1;transform:translate(0,-50%)}
+.srail[data-tone=hot]{--tone:var(--hot)}.srail[data-tone=accent]{--tone:var(--accent)}.srail[data-tone=cool]{--tone:var(--cool)}.srail[data-tone=warm]{--tone:var(--warm)}.srail[data-tone=paper]{--tone:var(--paper-ink)}
+@media (max-width:899px),(hover:none){.srail{display:none}}
+
+/* app components: panels, figure rows, tables, strips, skeletons */
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;padding-block:var(--s7) var(--s5)}
+.page-head .title{display:flex;align-items:center;gap:var(--s3)}
+.controls{display:flex;gap:8px}
+.figrow{display:grid;grid-template-columns:repeat(4,1fr);border-radius:var(--r3);background:var(--surface);border:1px solid var(--line);margin-bottom:var(--s4)}
+.figrow>div{display:flex;flex-direction:column;gap:6px;padding:var(--s4) var(--s5);border-left:1px solid var(--line)}
+.figrow>div:first-child{border:0}
+.figrow .k{font-size:.8125rem;color:var(--muted)}
+.figrow .v{font-size:1.5rem;font-weight:620;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.figrow .v small{font-size:.75rem;font-weight:500;color:var(--muted);margin-left:3px}
+@media (max-width:820px){.figrow{grid-template-columns:1fr 1fr}.figrow>div:nth-child(3){border:0}}
+.grid-app{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:var(--s4);align-items:start}
+@media (max-width:1000px){.grid-app{grid-template-columns:1fr}}
+.panel{border-radius:var(--r3);background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.panel+.panel{margin-top:var(--s4)}
+.panel>header{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);min-height:48px;padding:0 var(--s4);border-bottom:1px solid var(--line)}
+.panel>header h2{font-size:.875rem;font-weight:620}
+.panel>header .aside{font-size:.8125rem;color:var(--muted)}
+.panel>.body{padding:var(--s4)}
+.panel[data-flush]>.body{padding:0}
+.table{width:100%;border-collapse:collapse;font-size:.8125rem}
+.table th{position:sticky;top:0;text-align:left;font-weight:500;color:var(--muted);padding:10px var(--s4);border-bottom:1px solid var(--line);background:var(--surface);white-space:nowrap}
+.table td{padding:9px var(--s4);border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.table tr:last-child td{border-bottom:0}
+.table tbody tr{transition:background .15s;cursor:pointer}
+.table tbody tr:hover,.table tbody tr[data-sel]{background:var(--surface-2)}
+.table .r{text-align:right}.table .mono{font-family:var(--f-mono);font-size:.75rem}
+.cells{display:grid;grid-template-columns:repeat(var(--n,16),1fr);gap:2px;height:14px;margin:var(--s3) 0}
+.cells i{border-radius:2px;background:var(--surface-3);transition:background .2s}
+.cells i[data-now]{outline:1.5px solid var(--ink);outline-offset:1px}
+.lastn{display:grid;grid-template-columns:repeat(var(--n,64),1fr);gap:2px;height:18px;margin:0;padding:0;list-style:none}
+.lastn li{background:var(--surface-2);transition:background .16s linear;border-radius:1px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:32px 1fr auto;gap:var(--s3);padding:8px 0;border-bottom:1px solid var(--line);font-size:.8125rem}
+.list li:last-child{border:0}
+.list .k{font-family:var(--f-mono);color:var(--faint)}
+.hint{display:flex;justify-content:space-between;margin:var(--s5) 0 var(--s2);font-size:.8125rem;color:var(--muted)}
+.skel{position:relative;overflow:hidden;border-radius:12px;background:var(--surface-2)}
+.skel::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 6%,transparent),transparent);animation:nn-shimmer 1.4s infinite}
+@keyframes nn-shimmer{to{transform:translateX(100%)}}
+.notice{margin:0 0 var(--s4);padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);font-size:.875rem}
+
+/* docs: rail, article, toc, code */
+.doc{display:grid;grid-template-columns:220px minmax(0,1fr) 200px;gap:var(--s7);padding-block:var(--s7) var(--s9)}
+.doc-nav{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;font-size:.875rem}
+.doc-nav p{margin:var(--s5) 0 6px;font-size:.75rem;font-weight:600;color:var(--faint)}
+.doc-nav a{display:block;padding:5px 10px;border-radius:8px;color:var(--muted)}
+.doc-nav a:hover{color:var(--ink)}
+.doc-nav a[aria-current]{color:var(--ink);background:var(--surface-2)}
+.toc{position:sticky;top:80px;align-self:start;font-size:.8125rem}
+.toc p{font-weight:600;color:var(--faint);margin-bottom:8px}
+.toc a{display:block;padding:4px 0 4px 10px;border-left:1px solid var(--line);color:var(--muted)}
+.toc a[aria-current]{color:var(--ink);border-color:var(--accent)}
+.prose{max-width:720px}
+.prose h1{font-size:var(--t-h1);letter-spacing:-.03em;line-height:1.08;font-weight:620}
+.prose .lede{margin-top:var(--s4)}
+.prose h2{margin:var(--s8) 0 var(--s3);font-size:1.5rem;letter-spacing:-.02em;font-weight:620;scroll-margin-top:90px}
+.prose h3{margin:var(--s6) 0 var(--s2);font-size:1.125rem;font-weight:620}
+.prose p,.prose li{color:var(--muted);line-height:1.7}
+.prose p+p{margin-top:var(--s4)}
+.prose strong{color:var(--ink)}
+.prose code:not(pre code){font-family:var(--f-mono);font-size:.85em;padding:1px 6px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink)}
+.prose table{width:100%;margin:var(--s5) 0;border-collapse:collapse;font-size:.875rem}
+.prose th,.prose td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+.prose th{color:var(--muted);font-weight:500}
+.codeblock{margin:var(--s5) 0;border-radius:14px;background:var(--bg-2);border:1px solid var(--line);overflow:hidden}
+.codeblock header{display:flex;align-items:center;justify-content:space-between;gap:8px;height:42px;padding:0 8px 0 14px;border-bottom:1px solid var(--line);font-size:.75rem;color:var(--faint)}
+.codeblock header [role=tab]{height:28px;padding:0 10px;border-radius:8px;font-weight:600;color:var(--muted)}
+.codeblock header [role=tab][aria-selected=true]{color:var(--ink);background:var(--surface-2)}
+.codeblock pre{margin:0;padding:16px;overflow:auto;font-family:var(--f-mono);font-size:.8125rem;line-height:1.65;color:var(--ink)}
+.callout{margin:var(--s5) 0;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);border-left:2px solid var(--accent);font-size:.9375rem}
+@media (max-width:1100px){.doc{grid-template-columns:200px minmax(0,1fr)}.toc{display:none}}
+@media (max-width:820px){.doc{grid-template-columns:1fr}.doc-nav{position:static;max-height:none}}
+
+/* scenes: elements fade/rise as their band enters (NN.scenes sets --enter) */
+[data-reveal]{opacity:calc(.001 + var(--enter,1));transform:translateY(calc((1 - var(--enter,1)) * 18px))}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* form fields */
+.input,.textarea,.select{min-width:0;height:42px;padding:0 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2);color:var(--ink);font:inherit;font-size:.875rem;transition:border-color .2s}
+.input{flex:1;font-family:var(--f-mono);font-size:.8125rem}
+.textarea{width:100%;height:auto;min-height:120px;padding:12px 14px;font-family:var(--f-mono);font-size:.75rem;line-height:1.55;resize:vertical}
+.select{padding-right:10px}
+.input:focus,.textarea:focus,.select:focus{outline:0;border-color:var(--accent)}
+.input::placeholder,.textarea::placeholder{color:var(--faint)}
+.table a{border-bottom:1px solid var(--line-2)}.table a:hover{border-color:var(--ink)}
+
+/* flow (register): numbered steps with state */
+.flow{list-style:none;margin:0;padding:0}
+.flow li{display:grid;grid-template-columns:34px 1fr auto;gap:2px var(--s4);align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.flow li:last-child{border:0}
+.flow .n{font-family:var(--f-mono);font-size:.75rem;color:var(--faint);padding-top:3px}
+.flow .name{font-weight:650;letter-spacing:-.01em}
+.flow .what{grid-column:2;font-size:.8125rem;color:var(--muted);line-height:1.5;word-break:break-word}
+.flow .t{grid-row:1;grid-column:3;font-family:var(--f-mono);font-size:.75rem;color:var(--muted);padding-top:3px;white-space:nowrap}
+.flow li[data-s=todo]{opacity:.55}
+.flow li[data-s=run] .name::after{content:"";display:inline-block;width:6px;height:6px;margin-left:10px;border-radius:50%;background:var(--hot);vertical-align:middle;animation:nn-pulse 1.2s infinite;box-shadow:0 0 0 3px color-mix(in srgb,var(--hot) 25%,transparent)}
+.flow li[data-s=done] .n{color:var(--hot)}
+.flow li[data-s=fail] .what{color:var(--bad)}
+.stmt{margin:0;white-space:pre-wrap;word-break:break-all;font-family:var(--f-mono);font-size:.78rem;line-height:1.65;color:var(--ink)}
+.walletbtn{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-weight:600;font-size:.875rem;transition:border-color .2s}
+.walletbtn:hover{border-color:var(--line-2)}
+.walletbtn img{width:22px;height:22px;border-radius:6px}
+.walletbtn+.walletbtn{margin-top:8px}
+.big-verdict{font-size:var(--t-h1);font-weight:650;letter-spacing:-.03em;line-height:1.08}
+.card-out{display:block;width:100%;height:auto;border-radius:var(--r3);border:1px solid var(--line)}
+.drop{display:grid;place-items:center;gap:6px;min-height:150px;padding:var(--s5);border:1.5px dashed var(--line-2);border-radius:var(--r3);text-align:center;color:var(--muted);transition:border-color .2s,background .2s;cursor:pointer}
+.drop[data-over]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.checks .ok{color:var(--ok)}.checks .no{color:var(--bad)}
+.prose code{overflow-wrap:anywhere}
+.prose td,.prose th{overflow-wrap:anywhere}
+.prose .codeblock pre{white-space:pre;overflow-x:auto}
+@media (max-width:620px){.page-head .controls{flex-wrap:wrap}.figrow .v{font-size:1.2rem}.doc{gap:var(--s5)}}
+.doc>*{min-width:0}
+.flowbody{display:flex;flex-direction:column}
+@media (max-width:620px){.flowbody #act{order:-1;margin:0 0 var(--s4)!important}.flowbody #msg{order:-1;margin:0 0 var(--s3)!important;min-height:0!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="rail">
+  <a class="rail-home" href="index.html" aria-label="PRIOR home">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h5.2v6.2H3.6zM8.1 2.5h5.2v6.2H8.1zM14.7 2.5h5.2v6.2h-5.2zM21.3 2.5h5.2l-2.1 6.2h-3.1z" opacity=".5"/><path d="M4.4 10.6h8.9v6.4H6.6zM14.7 10.6h8.9L21.4 17h-6.7z" opacity=".75"/><path d="M7.3 18.9h13.4l-2.6 7.6h-8.2z"/></svg>
+    <span class="word" style="margin-left:10px;font-weight:800;font-size:1.2rem;letter-spacing:.02em">PRIOR</span>
+  </a>
+  <nav class="rail-links" aria-label="Main">
+    <a class="rail-link" data-k="registry" href="app.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h12M3 9h12M3 13.5h7"/></svg>Registry</a>
+    <a class="rail-link" data-k="register" href="register.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="9" r="3.5"/><path d="M10 9h6M14 9v2.5M12 9v1.8"/></svg>Register</a>
+    <a class="rail-link" data-k="verify" href="verify.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5 3.5 4.5v4c0 3.2 2.3 5.6 5.5 7 3.2-1.4 5.5-3.8 5.5-7v-4z"/><path d="m6.5 9 1.8 1.8L11.8 7"/></svg>Verify</a>
+    <a class="rail-link" data-k="lab" href="lab.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="1.4"/><ellipse cx="9" cy="9" rx="7" ry="2.8"/><ellipse cx="9" cy="9" rx="7" ry="2.8" transform="rotate(60 9 9)"/><ellipse cx="9" cy="9" rx="7" ry="2.8" transform="rotate(120 9 9)"/></svg>Q-day lab</a>
+    <a class="rail-link" data-k="witnesses" href="witnesses.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="12" height="5" rx="1.5"/><rect x="3" y="10" width="12" height="5" rx="1.5"/><path d="M6 5.5h.01M6 12.5h.01"/></svg>Witnesses</a>
+    <a class="rail-link" data-k="docs" aria-current="page" href="docs.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5C7.6 3.5 5.6 3 3 3.2v10.5c2.6-.2 4.6.3 6 1.3m0-10.5c1.4-1 3.4-1.5 6-1.3v10.5c-2.6-.2-4.6.3-6 1.3m0-10.5V15"/></svg>Docs</a>
+  </nav>
+  <a class="rail-live" id="live" href="status.html" data-status="connecting" aria-label="Solana slot, live">
+    <b><i></i><em style="font-style:normal">SOL</em></b><span id="liveSlot">connecting</span>
+  </a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="sheet"><span></span><span class="sr-only">Menu</span></button>
+</header>
+<nav class="sheet" id="sheet" aria-label="Main">
+  <a data-k="registry" href="app.html">Registry</a><a data-k="register" href="register.html">Register</a><a data-k="verify" href="verify.html">Verify</a><a data-k="lab" href="lab.html">Q-day lab</a><a data-k="witnesses" href="witnesses.html">Witnesses</a><a data-k="docs" aria-current="page" href="docs.html">Docs</a><a data-k="whitepaper" href="whitepaper.html">Whitepaper</a><a data-k="token" href="token.html">Token</a><a data-k="status" href="status.html">Status</a><a data-k="run" href="run.html">Run it yourself</a>
+</nav>
+
+
+<main id="main">
+  <div class="tabs">
+    <div class="wrap">
+      <nav aria-label="Reading"><a href="docs.html" aria-current="page">Docs</a><a href="whitepaper.html">Whitepaper</a><a href="token.html">Token</a><a href="run.html">Run it yourself</a><a href="status.html">Status</a></nav>
+      <div class="end"><label class="search"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 3.5 3.5"/></svg><input placeholder="Search this page" aria-label="Search this page"><span class="mono faint">Ctrl K</span></label></div>
+    </div>
+  </div>
+  <div class="wrap doc">
+    <nav class="doc-nav" aria-label="Sections"><p>On this page</p><a href="#overview">Overview</a><a href="#register">Register</a><a href="#claim-file">The claim file</a><a href="#format">The on-chain format</a><a href="#registry">The registry</a><a href="#rule">Which claim counts</a><a href="#reveal">Reveal</a><a href="#witnesses">Witnesses</a><a href="#limits">Limits</a><a href="#faq">Questions</a><p>More</p><a href="whitepaper.html">Whitepaper</a><a href="token.html">Token</a><a href="run.html">Run it yourself</a><a href="status.html">Status</a></nav>
+    <article class="prose">
+      <p class="eyebrow">Docs</p>
+      <h1>How PRIOR works</h1>
+      <p class="lede">PRIOR binds your Solana wallet to a hash-based post-quantum key and puts a 32-byte commitment to that binding on chain. If ed25519 ever breaks, the slot of your commitment shows the wallet was yours first.</p>
+
+      <h2 id="overview">Overview</h2>
+      <p>Every Solana wallet is an ed25519 key. A large enough quantum computer running Shor's algorithm could compute the secret key from the public key, and then sign anything as that wallet. Nobody knows when that day comes. What can be fixed today is <strong>who held the wallet before it came</strong>.</p>
+      <p>PRIOR does that in one transaction. Your browser makes a fresh SLH-DSA key (NIST FIPS 205, hash-based). Your wallet and the new key sign the same short statement. The SHA-256 of the statement goes on chain in a Memo. You keep the key and the statement in a claim file.</p>
+      <div class="callout">PRIOR records who claimed a wallet first. It does not move, lock or protect funds by itself. Whether an app or Solana itself honors a claim after Q-day is their decision; PRIOR gives them the evidence.</div>
+
+      <h2 id="register">Register</h2>
+      <p>Open <a class="link" href="register.html">Register</a> in a browser with Phantom, Solflare or Backpack. You approve two things in your wallet: a message to sign, which is free, and one transaction, which costs about 0.0000056 SOL. Then download the claim file.</p>
+      <table><thead><tr><th>Step</th><th>Where it runs</th><th>Time</th></tr></thead><tbody>
+      <tr><td>Forge an SLH-DSA-SHA2-128s key</td><td>Your browser</td><td>about 0.2 s</td></tr>
+      <tr><td>Sign the statement with the new key</td><td>Your browser</td><td>about 1 to 2 s</td></tr>
+      <tr><td>Sign the statement with your wallet</td><td>Your wallet</td><td>one approval</td></tr>
+      <tr><td>File the commitment</td><td>Solana mainnet</td><td>one transaction</td></tr>
+      </tbody></table>
+      <p>No wallet at hand? <a class="link" href="register.html?demo">Try the flow without one</a>. A demo claim is never sent.</p>
+
+      <h2 id="claim-file">The claim file</h2>
+      <p>The claim file is a JSON document. It is the only thing that can reveal your key later, and it cannot be rebuilt from your wallet: anyone who breaks ed25519 could rebuild it too. Keep it offline and keep a copy.</p>
+      <table><thead><tr><th>Field</th><th>What it is</th></tr></thead><tbody>
+      <tr><td><code>statement</code></td><td>The text both keys signed: wallet, key type, public key, time.</td></tr>
+      <tr><td><code>commitment</code></td><td>SHA-256 of the statement, hex. This is what is on chain.</td></tr>
+      <tr><td><code>publicKey</code>, <code>secretKey</code></td><td>The SLH-DSA key pair, hex. The public proof leaves <code>secretKey</code> out.</td></tr>
+      <tr><td><code>pqSignature</code></td><td>SLH-DSA signature of the statement, 7&#8239;856 bytes for 128s.</td></tr>
+      <tr><td><code>walletSignature</code></td><td>ed25519 signature of the statement by the wallet, base58.</td></tr>
+      <tr><td><code>tx</code>, <code>slot</code></td><td>The Solana transaction and the slot it landed in.</td></tr>
+      </tbody></table>
+      <div class="codeblock"><header><span>statement</span><button class="copy" data-copy-from="#c-statement">Copy</button></header><pre id="c-statement">PRIOR claim v1
+wallet: 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU
+key: SLH-DSA-SHA2-128s 4f1c…(64 hex)
+time: 2026-12-03T16:12:41.204Z
+I bind this wallet to this post-quantum key.</pre></div>
+
+      <h2 id="format">The on-chain format</h2>
+      <p>A claim is one legacy transaction signed by the wallet. It carries two compute budget instructions and one Memo v1 instruction. The registry account is listed in the Memo instruction as read-only, so every claim shows up when you ask Solana for the registry's transactions.</p>
+      <table><thead><tr><th>Part</th><th>Value</th></tr></thead><tbody>
+      <tr><td>Memo program</td><td><code>Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo</code></td></tr>
+      <tr><td>Registry, read-only</td><td><code><span data-registry>PRiorRegistry111111111111111111111111111111</span></code></td></tr>
+      <tr><td>Memo text</td><td><code>prior:v1:</code> followed by 64 hex characters of SHA-256, 73 bytes</td></tr>
+      <tr><td>Signer and fee payer</td><td>The wallet being claimed</td></tr>
+      <tr><td>Fee</td><td>5&#8239;000 lamports base, about 600 lamports priority</td></tr>
+      </tbody></table>
+      <p>Memo v1 is used on purpose: the newer Memo program requires every listed account to sign, and nobody holds a key for the registry address. It is a plain address that exists only to be referenced.</p>
+
+      <h2 id="registry">The registry</h2>
+      <p>There is no program and no database. The registry is the list of transactions that reference <code><span data-registry>PRiorRegistry111111111111111111111111111111</span></code>, in slot order. Anyone can read it with one RPC call; <a class="link" href="run.html">Run it yourself</a> shows how. Transactions that reference the address without a valid <code>prior:v1:</code> memo are ignored.</p>
+
+      <h2 id="rule">Which claim counts</h2>
+      <p>For each wallet, <strong>the earliest claim that is revealed wins</strong>. Earliest means lowest slot, then lowest transaction signature within a slot. Revealed means someone shows the statement behind the commitment and signs a fresh reveal with its SLH-DSA key.</p>
+      <p>That rule has two useful edges. If you lose a claim file before Q-day, file a new claim: the lost one can never be revealed, so your new one is the earliest that can be. And after Q-day an attacker can file claims for your wallet, but only in slots after yours.</p>
+
+      <h2 id="reveal">Reveal</h2>
+      <p>A reveal is a short statement signed with the post-quantum key. <a class="link" href="verify.html">Verify</a> can make one from your claim file today, so you can see what it looks like.</p>
+      <div class="codeblock"><header><span>reveal</span><button class="copy" data-copy-from="#c-reveal">Copy</button></header><pre id="c-reveal">PRIOR reveal v1
+wallet: 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU
+commitment: 3e47…(64 hex)
+time: 2031-05-01T09:00:00.000Z</pre></div>
+      <p>A verifier checks four things: the statement hashes to an on-chain commitment, that transaction was signed by the wallet, it is the earliest revealed claim for the wallet, and the reveal verifies under the public key in the statement.</p>
+
+      <h2 id="witnesses">Witnesses</h2>
+      <p>Every round of 10 Solana slots, about four seconds, seven witnesses in five regions fold the round's claims into a SHA-256 hash tree and sign the root with SLH-DSA. Five signatures make an anchor. The anchor adds a hash-based timestamp next to Solana's own ordering, so the order of claims holds even if signatures in Solana's history could someday be forged.</p>
+      <div class="callout">The witness network is emulated today: all witnesses run in your browser with real inter-region delays. The roots are computed from the real registry. Claims do not depend on witnesses; the Solana slot is the timestamp.</div>
+
+      <h2 id="limits">Limits</h2>
+      <p>PRIOR is evidence, not custody. It cannot stop a transfer signed with a forged key; only Solana or an app can decide to require a reveal. A claim made after ed25519 breaks proves nothing, which is why it has to come first. And the claim is only as safe as the file that holds your key.</p>
+
+      <h2 id="faq">Questions</h2>
+      <h3>Why hash-based and not lattice keys?</h3>
+      <p>SLH-DSA rests only on the security of hash functions, the most studied and most conservative assumption in cryptography. Lattice schemes are smaller and faster but rest on newer assumptions.</p>
+      <h3>Why only a hash on chain?</h3>
+      <p>An SLH-DSA signature is 7&#8239;856 bytes or more, larger than a Solana transaction. A 32-byte commitment is enough to fix the binding in time, and it keeps your key private until you choose to reveal it.</p>
+      <h3>Can I claim more than one wallet?</h3>
+      <p>Yes. One claim per wallet, each with its own key and file.</p>
+      <h3>Do I need $PRIOR to register?</h3>
+      <p>No. Registering costs only the Solana fee. See <a class="link" href="token.html">Token</a>.</p>
+
+    </article>
+    <nav class="toc" aria-label="On this page"></nav>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <span style="display:inline-flex;align-items:center;gap:12px;font-weight:800;font-size:1.5rem;letter-spacing:.02em"><svg width="30" height="30" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h5.2v6.2H3.6zM8.1 2.5h5.2v6.2H8.1zM14.7 2.5h5.2v6.2h-5.2zM21.3 2.5h5.2l-2.1 6.2h-3.1z" opacity=".5"/><path d="M4.4 10.6h8.9v6.4H6.6zM14.7 10.6h8.9L21.4 17h-6.7z" opacity=".75"/><path d="M7.3 18.9h13.4l-2.6 7.6h-8.2z"/></svg>PRIOR</span>
+        <p class="line">Ownership that outlives the curve.</p>
+      </div>
+      <nav aria-label="Footer"><a href="app.html">Registry</a><a href="register.html">Register</a><a href="verify.html">Verify</a><a href="lab.html">Q-day lab</a><a href="witnesses.html">Witnesses</a><a href="docs.html">Docs</a></nav>
+    </div>
+    <div class="base">
+      <span class="t-mono">NIST FIPS 205 (SLH-DSA) · Stewart, Ilie, Zamyatin, Werner, Torshizi, Knottenbelt: Committing to quantum resistance (2018) · independent build, not affiliated with their authors</span>
+      <nav aria-label="More"><a href="whitepaper.html">Whitepaper</a><a href="token.html">Token</a><a href="status.html">Status</a><a href="run.html">Run it yourself</a><a class="x-link" href="https://x.com/">X</a></nav>
+    </div>
+    <p class="t-small faint" style="margin-top:var(--s4);max-width:110ch">Keys and claims are real: SLH-DSA runs in your browser and every claim is a Solana mainnet transaction. The witness network is emulated: all witnesses run in this page with real inter-region delays inserted between them. PRIOR records who claimed a wallet first; it does not move or lock funds. All times are UTC.</p>
+  </div>
+</footer>
+
+
+<script>
+/* nattnat.js — night-net style engine. Classic script, exposes window.NN. No dependencies.
+   Fields: white shapes drawn in 2D -> GPU gaussian blur -> colour ramp + grain (one shared WebGL2 context).
+   Horizon: full-bleed planet-rim shader for hero / closing bands. */
+(function () {
+  'use strict';
+  const NN = {};
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- themes ---------- */
+  const THEMES = {
+    ice: {
+      horizon: [[0,'#04050b'],[.08,'#0a0c22'],[.18,'#1d1a5a'],[.28,'#3b2a9a'],[.36,'#6a4ff0'],[.42,'#9b7dff'],[.47,'#c9b8ff'],[.52,'#eef4ff'],[.57,'#a6d8ff'],[.62,'#5f86d6'],[.7,'#4a67b4'],[.8,'#6a88cc'],[1,'#cfdcf7']],
+      heat: [[0,'#000000'],[.12,'#0b0a24'],[.26,'#2d1a7a'],[.38,'#6a3cf0'],[.5,'#a45cff'],[.6,'#7a6cf0'],[.7,'#5c8cff'],[.82,'#7fc4ff'],[.92,'#c8ecff'],[1,'#ffffff']],
+      paper: [[0,'#fbfaf7'],[.1,'#efe3f4'],[.22,'#dcb9f0'],[.34,'#b08af0'],[.46,'#7c86fb'],[.58,'#6aa6fb'],[.7,'#a8d6fb'],[.8,'#f1d3f1'],[.9,'#e9f2ff'],[1,'#ffffff']],
+      phase: [[0,'#dce6ff'],[.3,'#6f8cff'],[.62,'#8a6cff'],[1,'#c46bff']],
+    },
+    ember: {
+      horizon: [[0,'#04040b'],[.08,'#110c2e'],[.18,'#30207a'],[.28,'#6a1d63'],[.36,'#d8261c'],[.42,'#ff5a22'],[.47,'#ff9a5a'],[.52,'#ffd6b8'],[.57,'#9a8cc0'],[.62,'#5872b8'],[.7,'#4b66ad'],[.8,'#6f8bcb'],[1,'#d0dcf5']],
+      heat: [[0,'#07070f'],[.12,'#1c0507'],[.26,'#7a0b0c'],[.38,'#ef3b26'],[.5,'#a63a8e'],[.6,'#6a52e0'],[.7,'#5b84f5'],[.82,'#6fb6ff'],[.92,'#bcdcff'],[1,'#f2f8ff']],
+      paper: [[0,'#fbfaf7'],[.1,'#f8e2d6'],[.24,'#f6a983'],[.36,'#ec7a52'],[.48,'#c46ab0'],[.58,'#4f93ee'],[.7,'#9fd0f6'],[.8,'#f3c7d6'],[.9,'#f0ef7a'],[1,'#fbffb0']],
+      phase: [[0,'#dfe6fb'],[.25,'#5b84f5'],[.5,'#8b6cf2'],[.75,'#ff7d3a'],[1,'#ef3b26']],
+    },
+    cobalt: {
+      horizon: [[0,'#03060b'],[.08,'#071226'],[.18,'#0b2350'],[.28,'#123a86'],[.36,'#1d5fd0'],[.42,'#3a8cff'],[.47,'#8cc8ff'],[.52,'#f2f8ff'],[.57,'#b9d6f0'],[.62,'#6f8fb4'],[.7,'#4f6c92'],[.8,'#6e88a8'],[1,'#d6e2ee']],
+      heat: [[0,'#000000'],[.12,'#050c1c'],[.26,'#0b2a5c'],[.38,'#1452c8'],[.5,'#2f8cff'],[.6,'#4fb0ff'],[.7,'#7fcfff'],[.82,'#b8e6ff'],[.92,'#e2f4ff'],[1,'#ffffff']],
+      paper: [[0,'#f6f8fb'],[.1,'#e2eaf5'],[.22,'#bcd0ea'],[.34,'#7fa6de'],[.46,'#3f78d8'],[.58,'#1f56c4'],[.7,'#5f93e6'],[.8,'#c4daf3'],[.9,'#eef4fb'],[1,'#ffffff']],
+      phase: [[0,'#dfe8f3'],[.3,'#8fb0d6'],[.62,'#2f8cff'],[1,'#3fd6ff']],
+    },
+    aurora: {
+      horizon: [[0,'#020608'],[.08,'#04141a'],[.18,'#08303a'],[.28,'#0c5a5e'],[.36,'#12a088'],[.42,'#3dffc2'],[.47,'#a8ffe4'],[.52,'#f0fffa'],[.57,'#8fe3e0'],[.62,'#3f8fae'],[.7,'#2f6f92'],[.8,'#4f8fb0'],[1,'#d4eef4']],
+      heat: [[0,'#000000'],[.12,'#021418'],[.26,'#05424a'],[.38,'#0fa38a'],[.5,'#3dffc2'],[.6,'#2fb3c9'],[.7,'#3f86d0'],[.82,'#7fc8ff'],[.92,'#d0f2ff'],[1,'#ffffff']],
+      paper: [[0,'#fafbf8'],[.1,'#ddf0e9'],[.22,'#a9e6d6'],[.34,'#4fd1b8'],[.46,'#22a9c4'],[.58,'#4f8fe8'],[.7,'#9fdcf2'],[.8,'#d8f7c8'],[.9,'#effff4'],[1,'#ffffff']],
+      phase: [[0,'#e0f6f8'],[.35,'#2fb3c9'],[.7,'#1fd6a0'],[1,'#3dffc2']],
+    },
+  };
+  NN.THEMES = THEMES;
+  NN.theme = () => THEMES[document.documentElement.dataset.theme] || THEMES.ice;
+
+  function rampTable(ramp) {
+    const out = new Uint8Array(768);
+    const st = ramp.map(([p, c]) => [p, parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
+    for (let i = 0; i < 256; i++) {
+      const x = i / 255;
+      let j = 1;
+      while (j < st.length - 1 && x > st[j][0]) j++;
+      const a = st[j - 1], b = st[j], t = Math.min(1, Math.max(0, (x - a[0]) / (b[0] - a[0] || 1)));
+      for (let k = 0; k < 3; k++) out[3 * i + k] = Math.round(a[k + 1] + (b[k + 1] - a[k + 1]) * t);
+    }
+    return out;
+  }
+  NN.rampTable = rampTable;
+  /** CSS colour at v (0..1) on a ramp (default: theme phase ramp, 0 = settled/cool, 1 = hot). */
+  NN.heat = (v, ramp) => {
+    const t = rampTable(ramp || NN.theme().phase), i = 3 * Math.round(255 * Math.min(1, Math.max(0, v)));
+    return `rgb(${t[i]} ${t[i + 1]} ${t[i + 2]})`;
+  };
+
+  /* ---------- formatting ---------- */
+  const THIN = ' ';
+  NN.int = (n) => Math.round(n).toLocaleString('en-US').replace(/,/g, THIN);
+  NN.num = (n, d = 1) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/,/g, THIN);
+  NN.short = (s, a = 4, b = 4) => (s.length > a + b + 1 ? s.slice(0, a) + '…' + s.slice(-b) : s);
+
+  /* ---------- render loop: only while on screen and tab visible ---------- */
+  NN.loop = function (el, draw, fps = 60) {
+    const t0 = performance.now() - 20000 * Math.random();
+    draw(reduced() ? 6 : (performance.now() - t0) / 1000);
+    if (reduced()) return () => {};
+    let raf = 0, last = 0, vis = false;
+    const frame = (now) => {
+      raf = 0;
+      if (now - last > 1000 / fps) { draw((now - t0) / 1000); last = now; }
+      if (vis && !document.hidden) raf = requestAnimationFrame(frame);
+    };
+    const io = new IntersectionObserver(([e]) => { vis = !!(e && e.isIntersecting); if (vis && !raf) raf = requestAnimationFrame(frame); });
+    io.observe(el);
+    const onVis = () => { if (!document.hidden && vis && !raf) raf = requestAnimationFrame(frame); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { io.disconnect(); document.removeEventListener('visibilitychange', onVis); if (raf) cancelAnimationFrame(raf); };
+  };
+
+  /* ---------- density field (GPU blur + ramp) ---------- */
+  const VERT2 = `#version 300 es
+in vec2 aPos; out vec2 vUv;
+void main(){ vUv = aPos*.5+.5; gl_Position = vec4(aPos,0.,1.); }`;
+  const BLUR = `#version 300 es
+precision highp float;
+in vec2 vUv; uniform sampler2D uTex; uniform vec2 uDir; uniform float uSigma; out vec4 o;
+void main(){
+  float acc=0., ws=0.;
+  for(int i=-12;i<=12;i++){ float x=float(i)*uSigma/4.; float w=exp(-.5*x*x/(uSigma*uSigma)); acc+=texture(uTex,vUv+uDir*x).r*w; ws+=w; }
+  o=vec4(acc/ws,0.,0.,1.);
+}`;
+  const SHADE = `#version 300 es
+precision highp float;
+in vec2 vUv; uniform sampler2D uFar,uNear,uRamp; uniform float uSharp,uGain,uGrain,uSeed; out vec4 o;
+float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+void main(){
+  vec2 uv=vec2(vUv.x,1.-vUv.y);
+  float f=texture(uFar,uv).r+texture(uNear,uv).r*uSharp;
+  float v=1.-exp(-f*uGain*2.2);
+  v=clamp(v+(hash(gl_FragCoord.xy+uSeed*17.)-.5)*uGrain,0.,1.);
+  vec3 c=texture(uRamp,vec2(v,.5)).rgb+(hash(gl_FragCoord.yx+uSeed)-.5)/255.;
+  o=vec4(c,1.);
+}`;
+  let GPU;
+  function gpu() {
+    if (GPU !== undefined) return GPU;
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, premultipliedAlpha: false });
+    if (!gl) return (GPU = null);
+    const half = !!gl.getExtension('EXT_color_buffer_float');
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const prog = (frag) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VERT2)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, frag)); gl.bindAttribLocation(p, 0, 'aPos'); gl.linkProgram(p); return p; };
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); GPU = undefined; });
+    return (GPU = { gl, canvas, half, tex, blur: prog(BLUR), shade: prog(SHADE), src: tex(), ramp: tex(), rampKey: '', rt: {} });
+  }
+  function target(g, key, w, h) {
+    const gl = g.gl, old = g.rt[key];
+    if (old && old.w === w && old.h === h) return old;
+    if (old) { gl.deleteTexture(old.tex); gl.deleteFramebuffer(old.fbo); }
+    const tex = g.tex();
+    if (g.half) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return (g.rt[key] = { tex, fbo, w, h });
+  }
+  function renderGPU(src, out, table, key, soften, sharp, gain, grain, seed) {
+    const g = gpu();
+    if (!g || g.gl.isContextLost()) return false;
+    const gl = g.gl, fw = src.width, fh = src.height, ow = out.width, oh = out.height;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, g.src);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    if (g.rampKey !== key) { gl.bindTexture(gl.TEXTURE_2D, g.ramp); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, 256, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, table); g.rampKey = key; }
+    const a = target(g, 'a', fw, fh), b = target(g, 'b', fw, fh), n = target(g, 'n', fw, fh);
+    gl.useProgram(g.blur);
+    gl.viewport(0, 0, fw, fh);
+    gl.uniform1i(gl.getUniformLocation(g.blur, 'uTex'), 0);
+    const uDir = gl.getUniformLocation(g.blur, 'uDir'), uSig = gl.getUniformLocation(g.blur, 'uSigma');
+    const pass = (from, to, dx, dy, s) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to.fbo); gl.bindTexture(gl.TEXTURE_2D, from); gl.uniform2f(uDir, dx / fw, dy / fh); gl.uniform1f(uSig, Math.max(.5, s)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    pass(g.src, a, 1, 0, soften); pass(a.tex, b, 0, 1, soften);
+    const s2 = Math.max(.8, soften / 5);
+    pass(g.src, a, 1, 0, s2); pass(a.tex, n, 0, 1, s2);
+    if (g.canvas.width < ow) g.canvas.width = ow;
+    if (g.canvas.height < oh) g.canvas.height = oh;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, ow, oh);
+    gl.useProgram(g.shade);
+    const u = (k) => gl.getUniformLocation(g.shade, k);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, b.tex); gl.uniform1i(u('uFar'), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, n.tex); gl.uniform1i(u('uNear'), 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, g.ramp); gl.uniform1i(u('uRamp'), 2);
+    gl.uniform1f(u('uSharp'), sharp); gl.uniform1f(u('uGain'), gain); gl.uniform1f(u('uGrain'), grain); gl.uniform1f(u('uSeed'), seed % 997);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.activeTexture(gl.TEXTURE0);
+    out.getContext('2d').drawImage(g.canvas, 0, g.canvas.height - oh, ow, oh, 0, 0, ow, oh);
+    return true;
+  }
+  function boxBlur(a, w, h, r, t) {
+    if (r < 1) return;
+    const pass = (s, d, len, count, stride, step) => {
+      const inv = 1 / (2 * r + 1);
+      for (let f = 0; f < count; f++) {
+        const base = f * stride; let acc = 0;
+        for (let k = -r; k <= r; k++) acc += s[base + Math.min(len - 1, Math.max(0, k)) * step];
+        for (let o = 0; o < len; o++) { d[base + o * step] = acc * inv; acc += s[base + Math.min(len - 1, o + r + 1) * step] - s[base + Math.max(0, o - r) * step]; }
+      }
+    };
+    for (let k = 0; k < 3; k++) { pass(a, t, w, h, w, 1); pass(t, a, h, w, 1, w); }
+  }
+  /** Density field: draw white shapes into f.g between f.begin() and f.present(). */
+  NN.field = function (out, w, h, ramp) {
+    const d = document.createElement('canvas');
+    d.width = w; d.height = h;
+    const g = d.getContext('2d');
+    let table = rampTable(ramp), key = JSON.stringify(ramp), cpu = null;
+    return {
+      g, w, h,
+      begin() { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineJoin = 'round'; },
+      ramp(r) { table = rampTable(r); key = JSON.stringify(r); },
+      present(soften, gain = 1, grain = .02, seed = 0, sharp = .5) {
+        if (!cpu) {
+          const dpr = Math.min(devicePixelRatio || 1, 2);
+          const ow = Math.max(1, Math.round(out.clientWidth * dpr)), oh = Math.max(1, Math.round(out.clientHeight * dpr));
+          if (out.width !== ow) out.width = ow;
+          if (out.height !== oh) out.height = oh;
+          if (renderGPU(d, out, table, key, soften, sharp, gain, 1.4 * grain, seed)) return;
+          out.width = w; out.height = h;
+          const ctx = out.getContext('2d'), img = ctx.createImageData(w, h), A = new Float32Array(w * h), B = new Float32Array(w * h), T = new Float32Array(w * h);
+          cpu = (s, gn, gr, sd, sp) => {
+            const px = g.getImageData(0, 0, w, h).data;
+            for (let i = 0; i < A.length; i++) B[i] = A[i] = px[4 * i] / 255;
+            boxBlur(A, w, h, Math.round(s), T);
+            if (sp > 0) { boxBlur(B, w, h, Math.max(1, Math.round(s / 5)), T); for (let i = 0; i < A.length; i++) A[i] += B[i] * sp; }
+            let r = (9301 * sd + 49297) % 233280 || 1;
+            for (let i = 0; i < A.length; i++) {
+              r = (9301 * r + 49297) % 233280;
+              const v = (255 * Math.min(1, Math.max(0, 1 - Math.exp(-A[i] * gn * 2.2) + (r / 233280 - .5) * gr))) | 0;
+              img.data[4 * i] = table[3 * v]; img.data[4 * i + 1] = table[3 * v + 1]; img.data[4 * i + 2] = table[3 * v + 2]; img.data[4 * i + 3] = 255;
+            }
+            ctx.putImageData(img, 0, 0);
+          };
+        }
+        cpu(soften, gain, grain, seed, sharp);
+      },
+    };
+  };
+
+  /* ---------- motifs for cards (drawn in a w×h density, w = 128) ---------- */
+  const rr = (g, x, y, w, h, r, a) => { g.globalAlpha = a; g.beginPath(); g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); g.fill(); };
+  const dot = (g, x, y, r, a) => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, Math.max(.1, r), 0, 7); g.fill(); };
+  const stroke = (g, a, lw, path) => { g.globalAlpha = a; g.lineWidth = lw; g.beginPath(); path(); g.stroke(); };
+  const glowLine = (g, path, widths = [40, 16, 4], alphas = [.1, .2, .5]) => widths.forEach((w, i) => stroke(g, alphas[i], w, path));
+  const MOTIFS = {
+    /** ring of blocks that light in sequence (validators, slots of a window) */
+    orbit(g, w, h, t) {
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * .32;
+      stroke(g, .32, R * .6, () => g.arc(cx, cy, R, 0, 7));
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + .08 * t, p = Math.max(0, Math.sin(.9 * t - .55 * i));
+        g.save(); g.translate(cx + R * Math.cos(a), cy + R * Math.sin(a)); g.rotate(a + Math.PI / 2);
+        rr(g, -9, -6, 18, 12, 4.5, .3 + .6 * p); g.restore();
+      }
+    },
+    /** a live bar with columns of bodies above and below (explorer, ledger) */
+    bodies(g, w, h, t) {
+      const m = h / 2;
+      rr(g, w * .12, m - h * .09, w * .76, h * .18, 10, .5 + .2 * (Math.sin(.7 * t) + 1) / 2);
+      for (let c = 0; c < 3; c++) for (let r = 0; r < 4; r++) {
+        const x = w * (.24 + .26 * c), y = h * (.17 + .075 * r), p = Math.max(0, Math.sin(1.1 * t - .7 * r + 1.3 * c)) * (.55 - .1 * r);
+        dot(g, x, m - y, w * (.05 - .007 * r), .32 + p); dot(g, x, m + y, w * (.05 - .007 * r), .32 + p);
+      }
+      for (let k = 0; k < 6; k++) { dot(g, w * .06, h * (.08 + .17 * k), 3, .38); dot(g, w * .94, h * (.08 + .17 * k), 3, .38); }
+    },
+    /** a curved horizon drawn as stacked glowing strokes (protocol, papers) */
+    rim(g, w, h, t) {
+      const pts = [];
+      for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push([w * (u * 1.1 - .05), h * (.62 - .36 * u * u) + Math.sin(7 * u + .6 * t) * h * .02]); }
+      [[.1, w * .6, h * .22], [.13, w * .3, h * .1], [.2, w * .12, h * .03], [.45, w * .035, 0]].forEach(([a, lw, off]) =>
+        stroke(g, a, lw, () => pts.forEach(([x, y], i) => (i ? g.lineTo(x, y + off) : g.moveTo(x, y + off)))));
+      rr(g, -w * .1, h * .9, w * 1.2, h * .2, 0, .2);
+    },
+    /** a single ribbon rising out of the floor (send, transfer, bridge) */
+    ribbon(g, w, h, t) {
+      const s = w * Math.sin(.5 * t) * .04;
+      glowLine(g, () => { g.moveTo(-w * .1, h * .98); g.bezierCurveTo(w * .4, h * .95, w * .78 + s, h * .85, w * .8 + s, h * .08); }, [w * .34, w * .14, w * .035], [.11, .18, .45]);
+      stroke(g, .16, w * .5, () => { g.moveTo(-w * .2, h * 1.12); g.quadraticCurveTo(w * .5, h * .92, w * 1.2, h * 1.02); });
+    },
+    /** lines converging to one point (consensus, agreement) */
+    lattice(g, w, h, t) {
+      const vx = w * .95 + w * Math.sin(.3 * t) * .05, vy = h * .12;
+      for (let k = 0; k < 6; k++) {
+        const x = -w * .2 + w * k * .18;
+        stroke(g, .16 + (k % 2) * .12, w * (.1 - .008 * k), () => { g.moveTo(x, h * 1.05); g.lineTo(vx, vy); });
+        stroke(g, .45, 1.5, () => { g.moveTo(x, h * 1.05); g.lineTo(vx, vy); });
+      }
+      for (let k = 0; k < 4; k++) { const y = h * (.45 + .16 * k); stroke(g, .22, 7, () => { g.moveTo(-w * .1, y + h * .08); g.lineTo(w * 1.1, y - h * .2); }); }
+    },
+    /** stacked sine traces (signal, latency, oscilloscope) */
+    wave(g, w, h, t) {
+      for (let k = 0; k < 5; k++) {
+        const y0 = h * (.22 + .14 * k), amp = h * (.05 + .02 * Math.sin(t * .4 + k)), ph = t * (.6 + .1 * k) + k;
+        const path = () => { for (let i = 0; i <= 40; i++) { const x = (i / 40) * w * 1.1 - w * .05, y = y0 + Math.sin(i * .35 + ph) * amp * Math.sin((i / 40) * Math.PI); i ? g.lineTo(x, y) : g.moveTo(x, y); } };
+        glowLine(g, path, [w * .16, w * .06, 2.4], [.08, .16, k === 2 ? .7 : .4]);
+      }
+    },
+    /** two pillars and a beam crossing them (fault lab, censorship, gates) */
+    gate(g, w, h, t) {
+      rr(g, w * .12, h * .1, w * .18, h * .8, 8, .55); rr(g, w * .7, h * .1, w * .18, h * .8, 8, .55);
+      const y = h * (.5 + .18 * Math.sin(.5 * t));
+      glowLine(g, () => { g.moveTo(-w * .1, y); g.lineTo(w * 1.1, y); }, [w * .3, w * .12, 3.2], [.12, .22, .6]);
+    },
+    /** an orb partly eclipsed, with a halo (privacy, keys, sealed things) */
+    core(g, w, h, t) {
+      const cx = w / 2, cy = h / 2, s = w * Math.sin(.25 * t) * .04, R = Math.min(w, h) * .34;
+      dot(g, cx, cy, R, .75);
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; dot(g, cx + R * .24 + s, cy - R * .05, R * .9, 1);
+      g.globalCompositeOperation = 'lighter'; g.fillStyle = '#fff';
+      stroke(g, .16, R * .5, () => g.arc(cx, cy, R * 1.25, 0, 7));
+    },
+    /** one source splitting into three branches (proposers, shards, routes) */
+    split(g, w, h, t) {
+      const l = h * (.28 + .04 * Math.sin(.6 * t)), path = () => {
+        g.moveTo(w / 2, h * 1.05); g.lineTo(w / 2, h * .58);
+        g.bezierCurveTo(w / 2, h * .38, w * .18, h * .55 - l, w * .14, h * .02);
+        g.moveTo(w / 2, h * .58); g.lineTo(w / 2, h * .02);
+        g.moveTo(w / 2, h * .58); g.bezierCurveTo(w / 2, h * .38, w * .82, h * .55 - l, w * .86, h * .02);
+      };
+      glowLine(g, path, [w * .32, w * .13, 3], [.1, .18, .5]);
+    },
+  };
+  NN.MOTIFS = MOTIFS;
+
+  /** Mount a glowing motif in a box: <div class="field" data-motif="orbit"></div> */
+  NN.motif = function (box, kind, opts = {}) {
+    const canvas = document.createElement('canvas');
+    box.appendChild(canvas);
+    if (!box.querySelector('.grain')) { const gr = document.createElement('span'); gr.className = 'grain'; box.appendChild(gr); }
+    const r = box.getBoundingClientRect();
+    const h = Math.max(64, Math.min(320, Math.round((128 * r.height) / Math.max(1, r.width)) || 160));
+    const f = NN.field(canvas, 128, h, opts.ramp || NN.theme().heat);
+    const draw = MOTIFS[kind] || MOTIFS.orbit;
+    return NN.loop(box, (t) => { f.begin(); draw(f.g, 128, h, t); f.present(7.5, opts.gain || .75, .02, Math.floor(24 * t), .7); }, opts.fps || 40);
+  };
+
+  /* ---------- horizon shader ---------- */
+  const HVERT = 'attribute vec2 aPos;void main(){gl_Position=vec4(aPos,0.,1.);}';
+  const HFRAG = `precision highp float;
+uniform vec2 uRes; uniform float uScale,uTime,uIntro,uDive,uRimY,uTilt; uniform sampler2D uRamp;
+float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y); }
+float fbm(vec2 p){ float v=0.,a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return v; }
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,uRes.y*uScale-gl_FragCoord.y)/uScale;
+  float W=uRes.x,H=uRes.y,t=uTime,u=clamp(uIntro,0.,1.);
+  float s=clamp(u/.75,0.,1.);
+  float settle=1.-exp(-5.5*s)*cos(8.*s);
+  float dv=clamp(uDive,0.,1.); dv=dv*dv*(3.-2.*dv);
+  float R=max(W*1.0,H*1.1)*(1.+dv*.8);
+  float rimY=mix(H*1.25,H*(uRimY-dv*.38),settle);
+  vec2 c=vec2(W*(.54+uTilt+.012*sin(t*.05)),rimY+R);
+  float d=length(p-c)-R;
+  float soft=max(10.,min(W,H)*.022);
+  float inside=smoothstep(soft,-soft,d);
+  vec2 q=(p-c)/R; float z=sqrt(max(0.,1.-dot(q,q)));
+  float lit=clamp(dot(vec3(q.x,-q.y,z),normalize(vec3(-.4,.8,.45))),0.,1.);
+  vec2 wp=vec2(q.x*6.+t*.01,q.y*20.);
+  float cl=fbm(wp+fbm(wp*.6+t*.008)*2.);
+  float surf=.70+.09*lit+(cl-.5)*.10;
+  float x=p.x/W;
+  float A=mix(.36,.16,smoothstep(0.,1.,x))*(.9+.1*sin(t*.13))*(1.+.5*exp(-pow((u-.4)/.08,2.)));
+  float band=H*(.10+.01*sin(t*.21))*(1.+1.6*(1.-smoothstep(0.,.45,u)));
+  float air=A*exp(-max(d,0.)/band)*smoothstep(-soft*2.,soft*.5,d);
+  vec2 g=(p-vec2(W*.18,H*.05))/(W*.7);
+  float sky=.10*exp(-dot(g,g)*2.2)+.03;
+  float v=mix(sky*smoothstep(0.,.25,u)+air*smoothstep(.05,.35,u),surf,inside);
+  v+=(hash(gl_FragCoord.xy+fract(t)*97.)-.5)*.03;
+  gl_FragColor=vec4(texture2D(uRamp,vec2(clamp(v,0.,1.),.5)).rgb+(hash(gl_FragCoord.yx+fract(t*1.3)*37.)-.5)/255.,1.);
+}`;
+  NN.introStart = 0;
+  /** Planet-rim background. opts: { intro: bool, dive: bool, still: seconds, rimY: 0.66, tilt: 0, ramp } */
+  NN.horizon = function (box, opts = {}) {
+    let canvas = box.querySelector('canvas');
+    if (!canvas) { canvas = document.createElement('canvas'); box.prepend(canvas); }
+    if (!box.querySelector('.grain')) { const gr = document.createElement('span'); gr.className = 'grain'; box.appendChild(gr); }
+    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: opts.still !== undefined });
+    if (!gl) { box.style.background = 'radial-gradient(120% 80% at 50% 120%, var(--accent) 0 40%, var(--haze) 55%, var(--bg) 75%)'; return () => {}; }
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, HVERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, HFRAG));
+    gl.bindAttribLocation(prog, 0, 'aPos'); gl.linkProgram(prog); gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 256, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, rampTable(opts.ramp || NN.theme().horizon));
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    const U = (k) => gl.getUniformLocation(prog, k);
+    gl.uniform1i(U('uRamp'), 0); gl.uniform1f(U('uRimY'), opts.rimY ?? .66); gl.uniform1f(U('uTilt'), opts.tilt ?? 0);
+    const draw = (time) => {
+      const dpr = Math.min(devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+      const pw = Math.max(1, Math.round(w * dpr)), ph = Math.max(1, Math.round(h * dpr));
+      if (canvas.width !== pw) canvas.width = pw;
+      if (canvas.height !== ph) canvas.height = ph;
+      const intro = opts.intro && NN.introStart && !reduced() ? Math.min(1, (performance.now() - NN.introStart) / 3000) : 1;
+      const dive = opts.dive && !reduced() ? Math.min(1, Math.max(0, -box.getBoundingClientRect().top / Math.max(1, box.clientHeight))) : 0;
+      gl.viewport(0, 0, pw, ph);
+      gl.uniform2f(U('uRes'), w, h); gl.uniform1f(U('uScale'), pw / w); gl.uniform1f(U('uTime'), time);
+      gl.uniform1f(U('uIntro'), intro); gl.uniform1f(U('uDive'), dive);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+    if (opts.still !== undefined) { draw(opts.still); return () => {}; }
+    return NN.loop(box, draw, opts.fps || 60);
+  };
+
+  /* ---------- roll: glowing column of names, rolls when the current one changes ---------- */
+  NN.roll = function (box, words) {
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    box.appendChild(canvas);
+    const live = document.createElement('span'); live.className = 'sr-only'; live.setAttribute('aria-live', 'polite'); box.appendChild(live);
+    const st = { i: 0, rolled: -1e9 };
+    let stop = () => {};
+    const setup = () => {
+      stop();
+      const r = box.getBoundingClientRect(), w = Math.max(40, Math.round(r.width / 2)), h = Math.max(40, Math.round(r.height / 2)), row = h / 5;
+      const ramp = [[0, '#000000'], ...NN.theme().heat.slice(1)];
+      const f = NN.field(canvas, w, h, ramp);
+      const font = getComputedStyle(document.body).getPropertyValue('--f-sans') || 'sans-serif';
+      stop = NN.loop(box, () => {
+        const g = f.g; f.begin();
+        const gr = g.createLinearGradient(0, 0, 0, h);
+        gr.addColorStop(0, '#fff0'); gr.addColorStop(.3, '#ffffff3d'); gr.addColorStop(.7, '#ffffff3d'); gr.addColorStop(1, '#fff0');
+        g.fillStyle = gr; g.fillRect(w / 2 - .2 * row, 0, .4 * row, h); g.fillStyle = '#fff';
+        g.font = `800 ${1.02 * row}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const p = 1 - Math.pow(1 - Math.min(1, (performance.now() - st.rolled) / 560), 3), off = (1 - p) * row, smear = (1 - p) * row * .5;
+        for (let k = 0; k < 5; k++) {
+          const txt = words[(((st.i + k - 2) % words.length) + words.length) % words.length];
+          const a = [.9, .42, .2][Math.abs(k - 2)], y = row * (k + .5) + off, n = smear > 1 ? 6 : 1;
+          for (let j = 0; j < n; j++) { g.globalAlpha = a / (n > 1 ? .6 * n : 1); g.fillText(txt, w / 2, y + (n > 1 ? (j / (n - 1)) * smear : 0), .98 * w); }
+        }
+        g.globalAlpha = 1;
+        f.present(.09 * row, 1.15, .02, Math.floor(performance.now() / 40), .9);
+      });
+    };
+    setup();
+    new ResizeObserver(setup).observe(box);
+    return { set(i) { if (i !== st.i) { st.i = i; st.rolled = performance.now(); live.textContent = words[i]; } } };
+  };
+
+  /* ---------- ring: n live segments + node groups, on paper ---------- */
+  NN.ring = function (fig, get, opts = {}) {
+    const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); fig.prepend(canvas);
+    let stop = () => {};
+    const setup = () => {
+      stop();
+      const l = Math.max(80, Math.round(.42 * fig.getBoundingClientRect().width));
+      const f = NN.field(canvas, l, l, opts.ramp || NN.theme().paper), c = l / 2, R = .28 * l;
+      let heat = null;
+      stop = NN.loop(fig, (t) => {
+        const g = f.g, s = get(), m = s.heats.length;
+        if (!heat || heat.length !== m) heat = new Float32Array(m);
+        for (let i = 0; i < m; i++) heat[i] += (s.heats[i] - heat[i]) * .12;
+        f.begin();
+        g.globalAlpha = .2; g.lineWidth = .11 * l; g.beginPath(); g.arc(c, c, R, 0, 7); g.stroke();
+        for (let i = 0; i < m; i++) {
+          const a = (i / m) * Math.PI * 2 - Math.PI / 2 + .02 * t, pulse = 1 + .12 * Math.sin(.9 * t + 1.7 * i);
+          g.save(); g.translate(c + Math.cos(a) * R, c + Math.sin(a) * R); g.rotate(a + Math.PI / 2);
+          const bw = ((2 * Math.PI * R) / m) * .6 * pulse, bh = .085 * l;
+          rr(g, -bw / 2, -bh / 2, bw, bh, .4 * bh, .25 + .75 * heat[i]); g.restore();
+        }
+        const groups = s.groups || 3, per = s.per || 4, pts = [];
+        for (let gi = 0; gi < groups; gi++) for (let k = 0; k < per; k++) {
+          const a = ((gi + (k - (per - 1) / 2) * .17) / groups) * Math.PI * 2 - Math.PI / 2 + .02 * t;
+          const rad = R + l * (.1 + .025 * Math.sin(.6 * t + 2 * gi + k)), x = c + Math.cos(a) * rad, y = c + Math.sin(a) * rad, on = s.on === gi;
+          pts.push([x, y]); g.save(); g.translate(x, y); g.rotate(a);
+          const len = l * (on ? .06 : .04); rr(g, -len, -.02 * l, 2 * len, .04 * l, .02 * l, on ? .95 : .4); g.restore();
+        }
+        g.globalAlpha = .22; g.lineWidth = .008 * l; g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke(); g.globalAlpha = 1;
+        f.present(.026 * l, 1.45, .02, Math.floor(24 * t), .55);
+      });
+    };
+    setup();
+    new ResizeObserver(setup).observe(fig);
+  };
+
+  /* ---------- timeline: actors with bars, a hatched window, marks (SVG) ---------- */
+  /* spec: { span, step, zone:{from,to,label}, rows:[{label,to,tag,late,note}], foot:{label, from, to, marks:[{at,text}]} } (ms) */
+  NN.timeline = function (box, spec) {
+    const W = Math.max(600, Math.round(box.clientWidth || 860)), L = 96, Rp = 112;
+    const x = (ms) => +(L + ((W - L - Rp) * Math.min(spec.span, Math.max(0, ms))) / spec.span).toFixed(1);
+    const rowsH = 34 * spec.rows.length, vy = 30 + rowsH + 8, H = vy + 34 + 30, id = 'h' + Math.random().toString(36).slice(2, 7);
+    let s = `<svg class="tl" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${spec.aria || 'Timeline'}">`;
+    s += `<defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch"/></pattern>`;
+    s += `<linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="${NN.heat(.75)}" stop-opacity=".08"/><stop offset=".7" stop-color="${NN.heat(.8)}" stop-opacity=".75"/><stop offset="1" stop-color="${NN.heat(1)}"/></linearGradient></defs>`;
+    for (let t = 0; t <= spec.span; t += spec.step) s += `<line x1="${x(t)}" x2="${x(t)}" y1="22" y2="${H - 22}" class="grid${spec.strong && spec.strong.includes(t) ? ' strong' : ''}"/><text x="${x(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`;
+    if (spec.zone) s += `<rect x="${x(spec.zone.from)}" y="22" width="${x(spec.zone.to) - x(spec.zone.from)}" height="${rowsH + 4}" fill="url(#${id})"/><text x="${x((spec.zone.from + spec.zone.to) / 2)}" y="16" text-anchor="middle" class="label">${spec.zone.label || ''}</text>`;
+    spec.rows.forEach((r, i) => {
+      const y = 30 + 34 * i;
+      s += `<text x="0" y="${y + 14}" class="row">${r.label}</text>`;
+      s += `<rect x="${x(0)}" y="${y + 6}" width="${Math.max(0, x(r.to) - x(0))}" height="10" rx="2" fill="url(#${id}g)" opacity="${r.pending ? .45 : 1}"/>`;
+      if (!r.pending) s += `<line x1="${x(r.to)}" x2="${x(r.to)}" y1="${y + 1}" y2="${y + 21}" class="mark${r.late ? ' late' : ''}"/><text x="${x(r.to) - 6}" y="${y + 15}" text-anchor="end" class="val">${r.to.toFixed(1)}</text>`;
+      if (r.tag !== undefined) s += `<rect x="${x(r.tag)}" y="${y + 4}" width="32" height="14" rx="3" class="tag"/><text x="${x(r.tag) + 16}" y="${y + 14.5}" text-anchor="middle" class="tagtxt">${r.tagText || 'Key'}</text>`;
+      if (r.note) s += `<text x="${x(spec.span) - 2}" y="${y + 15}" text-anchor="end" class="label">${r.note}</text>`;
+    });
+    if (spec.foot) {
+      const f = spec.foot;
+      s += `<text x="0" y="${vy + 14}" class="row">${f.label}</text>`;
+      if (f.from !== undefined && f.to !== undefined) s += `<rect x="${x(f.from)}" y="${vy + 6}" width="${Math.max(2, x(f.to) - x(f.from))}" height="10" rx="2" class="exec"/>`;
+      (f.marks || []).forEach((m, k) => { s += `<line x1="${x(m.at)}" x2="${x(m.at)}" y1="${vy + 2}" y2="${vy + 20}" class="mark"/><text x="${k ? x(m.at) + 6 : x(m.at) - 4}" y="${k ? vy + 14 : vy + 31}" text-anchor="${k ? 'start' : 'end'}" class="val">${m.text}</text>`; });
+    }
+    box.innerHTML = s + '</svg>';
+  };
+
+  /** Colour a row of cells by heat: <ol class="lastn"> */
+  NN.lastN = function (ol, heats, n) {
+    n = n || heats.length;
+    if (ol.children.length !== n) { ol.style.setProperty('--n', n); ol.innerHTML = '<li></li>'.repeat(n); }
+    const pad = n - heats.length;
+    for (let i = 0; i < n; i++) ol.children[i].style.background = i < pad ? '' : NN.heat(heats[i - pad]);
+  };
+
+  /* ---------- page behaviour ---------- */
+  /** Sets --enter (0..1 as it comes in) and --through (0..1 across the viewport) on every [data-scene]. */
+  NN.scenes = function () {
+    const els = [...document.querySelectorAll('[data-scene]')];
+    if (reduced()) { els.forEach((e) => { e.style.setProperty('--enter', 1); e.style.setProperty('--through', .5); }); return; }
+    let raf = 0;
+    const run = () => {
+      raf = 0;
+      const vh = innerHeight;
+      for (const el of els) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -vh || r.top > 2 * vh) continue;
+        el.style.setProperty('--enter', Math.min(1, Math.max(0, (vh - r.top) / (.6 * vh))).toFixed(3));
+        el.style.setProperty('--through', Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))).toFixed(3));
+      }
+    };
+    const req = () => { if (!raf) raf = requestAnimationFrame(run); };
+    run(); addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
+  };
+
+  /** Scroll indicator on the right edge with a mark per [data-scene][data-label]. */
+  NN.scrollRail = function () {
+    if (!matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches) return;
+    const root = document.documentElement, rail = document.createElement('div');
+    rail.className = 'srail'; rail.setAttribute('aria-hidden', 'true');
+    rail.innerHTML = '<span class="track"></span><div class="thumb"><span class="label"></span></div>';
+    document.body.appendChild(rail);
+    const thumb = rail.querySelector('.thumb'), label = rail.querySelector('.label');
+    let scenes = [], raf = 0, moving = 0;
+    const measure = () => {
+      rail.querySelectorAll('.mark').forEach((m) => m.remove());
+      scenes = [...document.querySelectorAll('[data-scene][data-label]')];
+      const H = root.scrollHeight;
+      scenes.forEach((el) => {
+        const m = document.createElement('button'); m.className = 'mark'; m.tabIndex = -1; m.title = el.dataset.label;
+        m.style.top = (100 * (el.getBoundingClientRect().top + scrollY) / H).toFixed(2) + '%';
+        m.addEventListener('pointerdown', (e) => e.stopPropagation());
+        m.addEventListener('click', () => el.scrollIntoView({ behavior: 'smooth' }));
+        rail.appendChild(m);
+      });
+    };
+    const paint = () => {
+      raf = 0;
+      const H = root.scrollHeight, vh = innerHeight, rh = rail.clientHeight, size = Math.max(36, (vh / H) * rh);
+      thumb.style.height = size.toFixed(1) + 'px';
+      thumb.style.transform = `translateY(${((scrollY / Math.max(1, H - vh)) * (rh - size)).toFixed(1)}px)`;
+      let cur = null;
+      for (const el of scenes) { const b = el.getBoundingClientRect(); if (b.top <= vh / 2 && b.bottom > vh / 2) cur = el; }
+      rail.dataset.tone = cur ? cur.dataset.tone || 'accent' : 'plain';
+      label.textContent = cur ? cur.dataset.label : '';
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(paint); rail.dataset.moving = ''; clearTimeout(moving); moving = setTimeout(() => delete rail.dataset.moving, 900); }, { passive: true });
+    new ResizeObserver(() => { measure(); paint(); }).observe(document.body);
+    rail.addEventListener('pointerdown', (e) => {
+      const H = root.scrollHeight, rh = rail.clientHeight, ts = thumb.offsetHeight;
+      scrollTo({ top: ((e.clientY - rail.getBoundingClientRect().top - ts / 2) / Math.max(1, rh - ts)) * (H - innerHeight), behavior: 'smooth' });
+    });
+    measure(); paint();
+  };
+
+  /** First visit of the session: hero lines rise and the horizon pours in. */
+  NN.arrive = function () {
+    let seen = false;
+    try { seen = sessionStorage.getItem('nn.arrived') === '1'; } catch (e) {}
+    if (seen || reduced() || !document.querySelector('[data-arrive]')) return;
+    const root = document.documentElement;
+    root.dataset.arrive = 'run'; NN.introStart = performance.now();
+    setTimeout(() => { delete root.dataset.arrive; try { sessionStorage.setItem('nn.arrived', '1'); } catch (e) {} }, 4400);
+  };
+
+  /** <span data-count="30.0" data-digits="1"> counts up once when visible. */
+  NN.countUp = function () {
+    document.querySelectorAll('[data-count]').forEach((el) => {
+      const to = parseFloat(el.dataset.count), d = +(el.dataset.digits || 0);
+      el.textContent = NN.num(to, d);
+      if (reduced()) return;
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return; io.disconnect();
+        const t0 = performance.now();
+        const step = (now) => { const p = Math.min(1, (now - t0) / 1200); el.textContent = NN.num(to * (1 - Math.pow(1 - p, 3)), d); if (p < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      });
+      io.observe(el);
+    });
+  };
+
+  /** <button class="copy" data-copy="text"> or data-copy-from="#id" */
+  NN.copyButtons = function () {
+    document.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-copy],[data-copy-from]');
+      if (!b) return;
+      const text = b.dataset.copy ?? (document.querySelector(b.dataset.copyFrom) || {}).textContent ?? '';
+      try { await navigator.clipboard.writeText(text.trim()); const was = b.textContent; b.dataset.done = ''; b.textContent = 'Copied'; setTimeout(() => { delete b.dataset.done; b.textContent = was; }, 1400); } catch (err) {}
+    });
+  };
+
+  /** Mobile menu: .menu-btn toggles .sheet */
+  NN.menu = function () {
+    const btn = document.querySelector('.menu-btn'), sheet = document.querySelector('.sheet');
+    if (!btn || !sheet) return;
+    const set = (o) => { btn.setAttribute('aria-expanded', o); if (o) sheet.dataset.open = ''; else delete sheet.dataset.open; root.style.overflow = o ? 'hidden' : ''; };
+    const root = document.documentElement;
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    sheet.addEventListener('click', (e) => e.target.closest('a') && set(false));
+    addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
+  };
+
+  /** Code-block tabs that remember the chosen label across the site. */
+  NN.codeTabs = function () {
+    const pick = (label) => document.querySelectorAll('.codeblock[data-tabs]').forEach((cb) => {
+      const tabs = [...cb.querySelectorAll('[role=tab]')], i = tabs.findIndex((t) => t.textContent === label);
+      if (i < 0) return;
+      tabs.forEach((t, k) => t.setAttribute('aria-selected', k === i));
+      cb.querySelectorAll('pre').forEach((p, k) => (p.hidden = k !== i));
+    });
+    document.addEventListener('click', (e) => { const t = e.target.closest('.codeblock [role=tab]'); if (!t) return; pick(t.textContent); try { localStorage.setItem('nn.tab', t.textContent); } catch (err) {} });
+    try { const s = localStorage.getItem('nn.tab'); if (s) pick(s); } catch (e) {}
+  };
+
+  /** Wire everything with data attributes. Call once after the DOM is ready. */
+  NN.boot = function () {
+    NN.arrive();
+    document.querySelectorAll('[data-horizon]').forEach((el) => NN.horizon(el, { intro: el.dataset.horizon.includes('intro'), dive: el.dataset.horizon.includes('dive'), rimY: el.dataset.rim ? +el.dataset.rim : undefined }));
+    document.querySelectorAll('[data-motif]').forEach((el) => NN.motif(el, el.dataset.motif));
+    NN.scenes(); NN.scrollRail(); NN.countUp(); NN.copyButtons(); NN.menu(); NN.codeTabs();
+  };
+
+  window.NN = NN;
+})();
+</script>
+<script>
+/* project.js — PRIOR: CONFIG, Solana clock, registry reader, wallet, claims and the witness network. Shared by every page. */
+/* ---------------- CONFIG: change per project ---------------- */
+window.CONFIG = {
+  name: 'PRIOR',
+  ca: '',                                   // fill at launch; empty hides the CA chip and the buy links
+  ticker: '$PRIOR',
+  x: 'https://x.com/',                      // the project's X account
+  launchpad: 'pump.fun',
+  supply: 1000000000,
+  feeSplit: [['Witness servers and RPC', 50], ['Buyback and burn of $PRIOR', 50]],
+  burns: [],                                // [{ sig: '…', amount: 1234567, time: '2026-12-10T12:00:00Z' }]
+  rpc: ['https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'],
+  registry: 'PRiorRegistry111111111111111111111111111111',
+  memoProgram: 'Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo',
+  computeBudget: 'ComputeBudget111111111111111111111111111111',
+  memoPrefix: 'prior:v1:',
+  alg: 'SLH-DSA-SHA2-128s',
+  slotMs: 400,              // Solana slot target
+  roundSlots: 10,           // one anchor round = 10 Solana slots, about 4 s
+  window: 15,               // one term = 15 rounds with the same leader region, about 1 minute
+  quorum: 5,
+  regions: [['FRA', 'Frankfurt'], ['NYC', 'New York'], ['TYO', 'Tokyo'], ['SGP', 'Singapore'], ['SAO', 'São Paulo']],
+  witnesses: [['fra-1', 0], ['fra-2', 0], ['nyc-1', 1], ['nyc-2', 1], ['tyo-1', 2], ['sgp-1', 3], ['sao-1', 4]],
+  steps: [
+    ['Forge', 'Your browser makes a fresh SLH-DSA key. It never leaves the page.'],
+    ['Bind', 'Your wallet and the new key sign the same claim: this wallet, this key, this time.'],
+    ['Commit', 'Only a 32-byte hash of the claim goes on chain, in one Memo transaction.'],
+    ['Land', 'Solana orders it in a slot. That slot is your timestamp.'],
+    ['Witness', 'Witnesses fold every claim of the round into a hash tree and sign the root.'],
+    ['Reveal', 'After Q-day you show the key and both signatures. The earliest claim wins.'],
+  ],
+};
+window.QS = new URLSearchParams(location.search);
+
+/* ---------------- base58 (tiny) ---------------- */
+window.B58 = (() => {
+  const A = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz', M = {};
+  for (let i = 0; i < A.length; i++) M[A[i]] = i;
+  const enc = (b) => { let z = 0; while (z < b.length && b[z] === 0) z++; const d = []; for (let i = z; i < b.length; i++) { let c = b[i]; for (let j = 0; j < d.length; j++) { c += d[j] << 8; d[j] = c % 58; c = (c / 58) | 0; } while (c) { d.push(c % 58); c = (c / 58) | 0; } } return '1'.repeat(z) + d.reverse().map((x) => A[x]).join(''); };
+  const dec = (s) => { let z = 0; while (z < s.length && s[z] === '1') z++; const b = []; for (let i = z; i < s.length; i++) { let c = M[s[i]]; if (c === undefined) throw new Error('bad base58'); for (let j = 0; j < b.length; j++) { c += b[j] * 58; b[j] = c & 255; c >>= 8; } while (c) { b.push(c & 255); c >>= 8; } } return new Uint8Array([...new Array(z).fill(0), ...b.reverse()]); };
+  const ok = (s) => { try { return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s) && dec(s).length === 32; } catch (e) { return false; } };
+  return { enc, dec, ok };
+})();
+window.HEX = { enc: (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join(''), dec: (h) => new Uint8Array((String(h).match(/../g) || []).map((x) => parseInt(x, 16))) };
+
+/* ---------------- SOL: the live Solana slot (public RPC, interpolated between polls) ---------------- */
+window.SOL = (() => {
+  const seed = QS.get('seed');
+  let ref = { slot: seed ? 462000000 + 1000 * +seed : 311000000 + Math.floor((Date.now() - Date.UTC(2025, 0, 1)) / 400), t: Date.now() }, live = false, ms = 400, best = 0, fails = 0;
+  async function rpc(method, params = []) {
+    let err;
+    for (let k = 0; k < CONFIG.rpc.length; k++) {
+      const i = (best + k) % CONFIG.rpc.length;
+      try {
+        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
+        const r = await fetch(CONFIG.rpc[i], { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+        clearTimeout(to);
+        const j = await r.json(); if (j.error) throw new Error(j.error.message || 'RPC error');
+        best = i; return j.result;
+      } catch (e) { err = e; }
+    }
+    throw err || new Error('RPC unreachable');
+  }
+  const poll = async () => {
+    try { const t0 = performance.now(), s = await rpc('getSlot', [{ commitment: 'confirmed' }]); SOL.rtt = performance.now() - t0; const now = Date.now(); if (live && s > ref.slot) ms = Math.min(600, Math.max(300, .85 * ms + .15 * ((now - ref.t) / (s - ref.slot)))); if (!live || s > ref.slot + Math.floor((now - ref.t) / ms) - 3) ref = { slot: s, t: now }; live = true; fails = 0; }
+    catch (e) { fails++; if (fails > 2) live = false; }
+  };
+  const SOL = { rpc, slot: () => ref.slot + Math.floor((Date.now() - ref.t) / ms), live: () => live, slotMs: () => ms, rtt: 0 };
+  if (!seed) { poll(); setInterval(() => !document.hidden && poll(), 5000); }
+  return SOL;
+})();
+
+/* ---------------- REG: the registry, read from Solana (real) ---------------- */
+window.REG = (() => {
+  const re = new RegExp(CONFIG.memoPrefix.replace(/[:]/g, ':') + '([0-9a-f]{64})');
+  let all = null, loading = null, signers = {};
+  try { signers = JSON.parse(localStorage.getItem('prior.signers') || '{}'); } catch (e) {}
+  const save = () => { try { localStorage.setItem('prior.signers', JSON.stringify(signers)); } catch (e) {} };
+  const parse = (x) => { const m = re.exec(x.memo || ''); return { sig: x.signature, slot: x.slot, time: x.blockTime ? x.blockTime * 1000 : null, err: !!x.err, commit: m ? m[1] : null, signer: signers[x.signature] || null }; };
+  async function page(before, limit = 1000) {
+    const opt = { limit, commitment: 'confirmed' }; if (before) opt.before = before;
+    return (await SOL.rpc('getSignaturesForAddress', [CONFIG.registry, opt])).map(parse);
+  }
+  /** every registration, newest first (pages of 1000, up to 20 000) */
+  function load(force) {
+    if (loading && !force) return loading;
+    loading = (async () => {
+      const out = []; let before = null;
+      for (let p = 0; p < 20; p++) { const b = await page(before); out.push(...b); if (b.length < 1000) break; before = b[b.length - 1].sig; }
+      all = out.filter((e) => e.commit && !e.err);
+      REG.junk = out.length - all.length; REG.at = Date.now();
+      return all;
+    })();
+    loading.catch(() => { loading = null; });
+    return loading;
+  }
+  async function tx(sig) {
+    const t = await SOL.rpc('getTransaction', [sig, { encoding: 'json', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
+    if (!t) return null;
+    const keys = t.transaction.message.accountKeys, signer = keys[0];
+    signers[sig] = signer; save();
+    return { sig, signer, slot: t.slot, time: t.blockTime ? t.blockTime * 1000 : null, fee: t.meta && t.meta.fee, keys, logs: (t.meta && t.meta.logMessages) || [] };
+  }
+  /** fill .signer for entries (concurrency 3) */
+  async function fill(list, onEach) {
+    const q = list.filter((e) => !e.signer); let i = 0;
+    const work = async () => { while (i < q.length) { const e = q[i++]; try { const t = await tx(e.sig); if (t) e.signer = t.signer; } catch (err) {} onEach && onEach(e); } };
+    await Promise.all([work(), work(), work()]);
+    return list;
+  }
+  /** a wallet's claims: oldest first. The first one is the one that counts. */
+  async function byWallet(addr, onProgress) {
+    const list = await load();
+    await fill(list, onProgress);
+    return list.filter((e) => e.signer === addr).sort((a, b) => a.slot - b.slot);
+  }
+  const find = async (commit) => (await load()).filter((e) => e.commit === commit).sort((a, b) => a.slot - b.slot);
+  return { load, page, tx, fill, byWallet, find, list: () => all, junk: 0, at: 0 };
+})();
+
+/* ---------------- CLAIM: statement, commitment, file ---------------- */
+window.CLAIM = (() => {
+  const enc = new TextEncoder();
+  const statement = ({ wallet, alg, publicKey, time }) => [
+    'PRIOR claim v1',
+    `wallet: ${wallet}`,
+    `key: ${alg} ${publicKey}`,
+    `time: ${new Date(time).toISOString()}`,
+    'I bind this wallet to this post-quantum key.',
+  ].join('\n');
+  const parse = (s) => {
+    const m = /^PRIOR claim v1\nwallet: ([1-9A-HJ-NP-Za-km-z]{32,44})\nkey: (SLH-DSA-[A-Za-z0-9-]+) ([0-9a-f]+)\ntime: ([0-9TZ:.\-]+)\nI bind this wallet to this post-quantum key\.$/.exec(s || '');
+    return m ? { wallet: m[1], alg: m[2], publicKey: m[3], time: Date.parse(m[4]) } : null;
+  };
+  const commit = (s) => HEX.enc(PQLIB.sha256(enc.encode(s)));
+  const memo = (c) => CONFIG.memoPrefix + c;
+  const reveal = ({ wallet, commitment, time }) => ['PRIOR reveal v1', `wallet: ${wallet}`, `commitment: ${commitment}`, `time: ${new Date(time).toISOString()}`].join('\n');
+  /** check a claim file. Every step is real: SHA-256, SLH-DSA and ed25519 run here. */
+  async function check(c) {
+    const out = []; const add = (k, ok, note) => out.push({ k, ok, note });
+    const st = parse(c.statement);
+    add('Statement', !!st, st ? 'PRIOR claim v1, well formed' : 'Not a PRIOR claim');
+    if (!st) return out;
+    add('Wallet matches', st.wallet === c.wallet, NN.short(st.wallet, 6, 6));
+    const cm = commit(c.statement);
+    add('Commitment', cm === c.commitment, `SHA-256 ${cm.slice(0, 16)}…`);
+    let pq = false;
+    try { const r = await PQLIB.verify(st.alg, HEX.dec(c.pqSignature), enc.encode(c.statement), HEX.dec(st.publicKey)); pq = r.ok; add('Post-quantum signature', pq, `${st.alg} · ${NN.int(HEX.dec(c.pqSignature).length)} bytes · ${r.ms.toFixed(1)} ms`); }
+    catch (e) { add('Post-quantum signature', false, e.message); }
+    if (c.walletSignature) {
+      let ok = false; try { ok = PQLIB.ed25519.verify(B58.dec(c.walletSignature), enc.encode(c.statement), B58.dec(st.wallet)); } catch (e) {}
+      add('Wallet signature', ok, ok ? 'ed25519, valid today' : 'ed25519 signature does not match');
+    } else add('Wallet signature', false, 'Missing');
+    if (c.secretKey) {
+      let ok = false; try { const sk = HEX.dec(c.secretKey); ok = HEX.enc(sk.slice(sk.length / 2)) === st.publicKey; } catch (e) {}
+      add('Secret key', ok, ok ? 'Present and matches the public key. Keep this file offline.' : 'Does not match the public key');
+    }
+    return out;
+  }
+  function file(c, withSecret) {
+    const o = { prior: 'claim-v1', wallet: c.wallet, alg: c.alg, publicKey: c.publicKey, statement: c.statement, commitment: c.commitment, memo: memo(c.commitment), registry: CONFIG.registry, walletSignature: c.walletSignature || null, pqSignature: c.pqSignature, tx: c.tx || null, slot: c.slot || null, demo: !!c.demo };
+    if (withSecret) o.secretKey = c.secretKey;
+    return JSON.stringify(o, null, 2);
+  }
+  return { statement, parse, commit, memo, reveal, check, file };
+})();
+
+/* ---------------- WALLET: Wallet Standard (Phantom, Solflare, Backpack …), no libraries ---------------- */
+window.WALLET = (() => {
+  const list = [], subs = [];
+  const api = { register: (...ws) => { ws.forEach((w) => { if (!list.includes(w) && w.features && w.features['standard:connect'] && (w.chains || []).some((c) => c.startsWith('solana:'))) list.push(w); }); subs.forEach((f) => f(list)); return () => {}; } };
+  addEventListener('wallet-standard:register-wallet', (e) => { try { e.detail(api); } catch (err) {} });
+  try { dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: api })); } catch (e) {}
+  let wallet = null, account = null;
+  async function connect(w) {
+    const r = await w.features['standard:connect'].connect();
+    wallet = w; account = (r && r.accounts && r.accounts[0]) || w.accounts[0];
+    if (!account) throw new Error('No account');
+    return account.address;
+  }
+  async function signMessage(bytes) {
+    const f = wallet.features['solana:signMessage']; if (!f) throw new Error('This wallet cannot sign messages');
+    const [r] = await f.signMessage({ account, message: bytes }); return r.signature;
+  }
+  const cu16 = (n) => { const o = []; for (;;) { let b = n & 0x7f; n >>= 7; if (!n) { o.push(b); return o; } o.push(b | 0x80); } };
+  const le = (n, bytes) => { const o = []; let v = BigInt(n); for (let i = 0; i < bytes; i++) { o.push(Number(v & 255n)); v >>= 8n; } return o; };
+  /** legacy transaction: compute budget (limit + small priority price) + Memo v1 with the registry as a read-only account */
+  function memoTx(payer, blockhash, text) {
+    const keys = [payer, B58.dec(CONFIG.registry), B58.dec(CONFIG.computeBudget), B58.dec(CONFIG.memoProgram)];
+    const data = new TextEncoder().encode(text);
+    const ix = [
+      [2, [], [2, ...le(30000, 4)]],               // SetComputeUnitLimit(30 000)
+      [2, [], [3, ...le(20000, 8)]],               // SetComputeUnitPrice(20 000 µlamports) ≈ 600 lamports
+      [3, [1], [...data]],                         // Memo v1, registry read-only
+    ];
+    const msg = [1, 0, 3, ...cu16(keys.length), ...keys.flatMap((k) => [...k]), ...B58.dec(blockhash)];
+    msg.push(...cu16(ix.length));
+    for (const [p, a, d] of ix) msg.push(p, ...cu16(a.length), ...a, ...cu16(d.length), ...d);
+    return new Uint8Array([...cu16(1), ...new Array(64).fill(0), ...msg]);
+  }
+  async function sendMemo(text) {
+    const { value } = await SOL.rpc('getLatestBlockhash', [{ commitment: 'confirmed' }]);
+    const tx = memoTx(account.publicKey, value.blockhash, text);
+    const ss = wallet.features['solana:signAndSendTransaction'];
+    if (ss) { const [r] = await ss.signAndSendTransaction({ account, chain: 'solana:mainnet', transaction: tx }); return B58.enc(r.signature); }
+    const st = wallet.features['solana:signTransaction']; if (!st) throw new Error('This wallet cannot sign transactions');
+    const [r] = await st.signTransaction({ account, chain: 'solana:mainnet', transaction: tx });
+    const b64 = btoa(String.fromCharCode(...r.signedTransaction));
+    return await SOL.rpc('sendTransaction', [b64, { encoding: 'base64', skipPreflight: false, preflightCommitment: 'confirmed' }]);
+  }
+  /** wait for confirmation: resolves { slot, ms } */
+  async function confirm(sig, t0, timeout = 90000) {
+    while (performance.now() - t0 < timeout) {
+      try { const r = await SOL.rpc('getSignatureStatuses', [[sig], { searchTransactionHistory: false }]); const s = r.value[0]; if (s) { if (s.err) throw new Error('Transaction failed on chain'); if (s.confirmationStatus === 'confirmed' || s.confirmationStatus === 'finalized') return { slot: s.slot, ms: performance.now() - t0 }; } }
+      catch (e) { if (/failed/.test(e.message)) throw e; }
+      await new Promise((r) => setTimeout(r, 700));
+    }
+    throw new Error('Not confirmed yet. It may still land: check the registry in a minute.');
+  }
+  return { list: () => list, on: (f) => subs.push(f), connect, signMessage, sendMemo, confirm, memoTx, address: () => account && account.address, name: () => wallet && wallet.name };
+})();
+
+/* ---------------- NET: the witness network (emulated, event-driven) ----------------
+   Every round (10 Solana slots) each witness waits for the round's last slot to confirm, reads the
+   registry, folds the round's claims into a hash tree, signs the root with SLH-DSA and sends it to the
+   round's leader. The anchor is final when the leader holds QUORUM signatures and its anchor memo lands.
+   One-way delays between regions are real-world measurements; everything runs in this page. */
+window.NET = (() => {
+  const C = CONFIG, R = C.roundSlots, N = C.regions.length, Q = C.quorum;
+  //            FRA  NYC  TYO  SGP  SAO   (one-way ms)
+  const LAT = [[1, 40, 113, 79, 101], [40, 1, 82, 118, 59], [113, 82, 1, 35, 128], [79, 118, 35, 1, 162], [101, 59, 128, 162, 1]];
+  const W = C.witnesses.map(([name, region], i) => ({ i, name, region, code: C.regions[region][0] }));
+  const rnd = (n) => { let t = (n * 0x9e3779b1) >>> 0; return () => { t = (t + 0x6d2b79f5) >>> 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; };
+  const seedOff = +(QS.get('seed') || 0) * 7919;
+  let faults = []; const cache = new Map();
+  const active = (r) => faults.filter((f) => r >= f.from && (f.to === undefined || r < f.to));
+  const now = () => Math.floor(SOL.slot() / R);
+  /** leader region: terms of C.window rounds, order shuffled per cycle of N terms */
+  const regionOf = (r) => { const term = Math.floor(r / C.window), cyc = Math.floor(term / N), g = rnd(cyc * 31 + 7 + seedOff), ord = [...Array(N).keys()]; for (let i = N - 1; i > 0; i--) { const j = Math.floor(g() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; } return ord[term % N]; };
+  /** tiny binary heap: the simulation clock */
+  function Heap() { const a = []; return { push(e) { a.push(e); let i = a.length - 1; while (i) { const p = (i - 1) >> 1; if (a[p].t <= a[i].t) break; [a[p], a[i]] = [a[i], a[p]]; i = p; } }, pop() { const top = a[0], last = a.pop(); if (a.length) { a[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < a.length && a[l].t < a[m].t) m = l; if (r < a.length && a[r].t < a[m].t) m = r; if (m === i) break; [a[m], a[i]] = [a[i], a[m]]; i = m; } } return top; }, get size() { return a.length; } }; }
+  function sim(r) {
+    const g = rnd((Math.imul(r, 2654435761) ^ Math.imul(r >>> 16, 40503)) + 97 + seedOff), F = active(r);
+    const down = (w) => F.some((f) => f.type === 'crash' && f.target === w.i);
+    const cut = (a, b) => F.some((f) => f.type === 'partition' && ((W[a].region === f.target) !== (W[b].region === f.target)));
+    const slow = (w) => F.filter((f) => f.type === 'slow' && f.target === w.region).length * 420;
+    const rpcLag = F.some((f) => f.type === 'rpc') ? 650 : 0;
+    const lead = regionOf(r);
+    const leaders = [...Array(N).keys()].map((k) => (lead + k) % N).flatMap((rg) => W.filter((w) => w.region === rg));
+    let leader = leaders[0], fallback = false, tried = [leader];
+    const solLeader = Math.floor(g() * N);           // where the round's last Solana block was produced
+    const rows = W.map((w) => ({ w: w.i, name: w.name, code: w.code, down: down(w), seen: 0, gathered: 0, signed: 0, arrive: Infinity, late: false }));
+    const H = Heap(), at = new Array(W.length).fill(Infinity);
+    rows.forEach((row, i) => { if (!row.down) H.push({ t: 360 + 160 * g() + 1.4 * LAT[solLeader][W[i].region] + .4 * slow(W[i]), k: 'seen', i }); });
+    const TIMEOUT = 1500; let quorum = Infinity, got = [], events = 0;
+    const deliver = (i, t, to) => { if (cut(i, to.i)) return; H.push({ t: t + LAT[W[i].region][to.region] * (1 + .12 * g()) + slow(W[i]), k: 'arrive', i, to: to.i }); };
+    let timeoutArmed = !!leader;
+    if (leader) H.push({ t: TIMEOUT, k: 'timeout' });
+    while (H.size && events++ < 400) {
+      const e = H.pop();
+      if (e.k === 'seen') { rows[e.i].seen = e.t; H.push({ t: e.t + 28 + 55 * g() + rpcLag + .3 * slow(W[e.i]), k: 'gathered', i: e.i }); }
+      else if (e.k === 'gathered') { rows[e.i].gathered = e.t; H.push({ t: e.t + .6 + .5 * g() + 168 + 46 * g() + .4 * slow(W[e.i]), k: 'signed', i: e.i }); }
+      else if (e.k === 'signed') { rows[e.i].signed = e.t; at[e.i] = e.t; if (leader) deliver(e.i, e.t, leader); }
+      else if (e.k === 'arrive') {
+        if (!leader || e.to !== leader.i || down(leader)) continue;
+        if (rows[e.i].arrive === Infinity) { rows[e.i].arrive = e.t; got.push(e.i); }
+        if (got.length === Q && quorum === Infinity) quorum = e.t;
+      } else if (e.k === 'timeout') {
+        if (quorum !== Infinity) continue;
+        const next = leaders.find((w) => !tried.includes(w) && !down(w) && W.filter((x) => !down(x) && !cut(x.i, w.i)).length >= Q);
+        if (!next) continue;
+        leader = next; tried.push(next); fallback = true; got = []; rows.forEach((row) => (row.arrive = Infinity));
+        rows.forEach((row, i) => { if (at[i] < Infinity) deliver(i, Math.max(at[i], e.t), leader); });
+        H.push({ t: e.t + TIMEOUT, k: 'timeout' });
+      }
+    }
+    rows.forEach((row) => { row.late = row.arrive > quorum && row.arrive < Infinity; });
+    const posted = quorum + 22 + 18 * g(), anchored = quorum === Infinity ? Infinity : posted + 380 + 420 * g();
+    return { round: r, slot: r, region: lead, leader: leader ? leader.i : -1, leaderCode: leader ? leader.code : '—', fallback, rows, quorum, posted, anchored, solLeader, firstSlot: r * R, lastSlot: r * R + R - 1, faults: F.map((f) => f.type) };
+  }
+  const rec = (r) => { let v = cache.get(r); if (!v) { v = sim(r); cache.set(r, v); if (cache.size > 2400) cache.delete(cache.keys().next().value); } return v; };
+  /** 1 = open (collecting), falls to 0 as the round is anchored and ages */
+  const heatOf = (r, cur) => { if (r >= cur) return 1; const age = cur - r; if (age === 1) { const x = rec(r), el = (SOL.slot() % R) * SOL.slotMs(); return el < x.anchored ? .72 : .4; } return Math.max(0, .34 - .03 * age); };
+  const pct = (a, p) => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : NaN; };
+  function stats(n = 600) {
+    const cur = now(), xs = Array.from({ length: n }, (_, k) => rec(cur - 2 - k));
+    return { n, anchorP50: pct(xs.map((x) => x.anchored), .5), anchorP90: pct(xs.map((x) => x.anchored), .9), quorumP50: pct(xs.map((x) => x.quorum), .5), quorumP90: pct(xs.map((x) => x.quorum), .9), signP50: pct(xs.flatMap((x) => x.rows.filter((r) => r.signed).map((r) => r.signed - r.gathered)), .5), fallbacks: xs.filter((x) => x.fallback).length, missed: xs.filter((x) => !Number.isFinite(x.anchored)).length, perMin: 60000 / (R * SOL.slotMs()) };
+  }
+  function nodes(n = 600) {
+    const cur = now(), xs = Array.from({ length: n }, (_, k) => rec(cur - 2 - k)), F = active(cur);
+    return W.map((w) => {
+      const mine = xs.map((x) => x.rows[w.i]), inQ = mine.filter((m) => Number.isFinite(m.arrive) && !m.late).length;
+      const status = F.some((f) => f.type === 'crash' && f.target === w.i) ? 'down' : F.some((f) => f.type === 'partition' && f.target === w.region) ? 'cut off' : F.some((f) => f.type === 'slow' && f.target === w.region) ? 'slow' : 'ok';
+      return { ...w, city: C.regions[w.region][1], weight: 1, status, inQuorum: inQ, late: mine.filter((m) => m.late).length, signP50: pct(mine.filter((m) => m.signed).map((m) => m.signed - m.gathered), .5), arriveP50: pct(mine.map((m) => m.arrive), .5), last: mine[0] };
+    });
+  }
+  function fault(type, target) { const r = now(); faults.push({ type, target, from: r }); for (const k of [...cache.keys()]) if (k >= r) cache.delete(k); }
+  function heal() { const r = now(); faults.forEach((f) => { if (f.to === undefined) f.to = r; }); for (const k of [...cache.keys()]) if (k >= r) cache.delete(k); }
+  return { now, rec, regionOf, heatOf, stats, nodes, fault, heal, faults: () => faults.filter((f) => f.to === undefined), W, LAT, R };
+})();
+
+/* ---------------- shared page bits ---------------- */
+window.UI = {
+  ago(ms) { const s = Math.max(0, (Date.now() - ms) / 1000); return s < 60 ? `${Math.floor(s)} s ago` : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`; },
+  utc: (ms) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19) + ' UTC',
+  esc: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]),
+  solscan: (sig) => `https://solscan.io/tx/${sig}`,
+  account: (a) => `https://solscan.io/account/${a}`,
+  /** the rail's live box: real Solana slot */
+  live() { const el = document.getElementById('live'); if (!el) return; const tick = () => { el.dataset.status = SOL.live() ? 'live' : 'connecting'; document.getElementById('liveSlot').textContent = NN.int(SOL.slot()); }; tick(); setInterval(tick, 200); },
+  ca() { const ca = document.getElementById('ca'); if (!ca || !CONFIG.ca) return; ca.hidden = false; ca.querySelector('.mint').textContent = NN.short(CONFIG.ca, 6, 6); ca.querySelector('.copy').dataset.copy = CONFIG.ca; },
+  download(name, text, type = 'application/json') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); },
+};
+/** wire a page: engine, live box, CA chip, X links */
+UI.boot = function () {
+  NN.boot(); UI.live(); UI.ca();
+  if (CONFIG.x && CONFIG.x !== 'https://x.com/') document.querySelectorAll('.x-link').forEach((a) => (a.href = CONFIG.x));
+};
+
+/** Merkle root of a round's claims (real SHA-256, needs pq.js): leaf = H(0x00‖c), node = H(0x01‖l‖r), odd node moves up */
+UI.root = function (commits) {
+  const H = PQLIB.sha256, cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; a.forEach((x) => { o.set(x, i); i += x.length; }); return o; };
+  if (!commits.length) return HEX.enc(H(new TextEncoder().encode('PRIOR empty round')));
+  let lv = commits.map((c) => H(cat(new Uint8Array([0]), HEX.dec(c))));
+  while (lv.length > 1) { const nx = []; for (let i = 0; i < lv.length; i += 2) nx.push(i + 1 < lv.length ? H(cat(new Uint8Array([1]), lv[i], lv[i + 1])) : lv[i]); lv = nx; }
+  return HEX.enc(lv[0]);
+};
+/** docs pages: table of contents from h2, scroll spy, Ctrl K search over headings */
+UI.docs = function () {
+  const art = document.querySelector('article.prose'), toc = document.querySelector('.toc'); if (!art) return;
+  const hs = [...art.querySelectorAll('h2[id]')];
+  if (toc) toc.innerHTML = '<p>On this page</p>' + hs.map((h) => `<a href="#${h.id}">${h.textContent}</a>`).join('');
+  const spy = () => { let cur = hs[0]; hs.forEach((h) => { if (h.getBoundingClientRect().top < 140) cur = h; }); if (toc) toc.querySelectorAll('a').forEach((a) => (a.getAttribute('href') === '#' + (cur && cur.id) ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'))); };
+  addEventListener('scroll', spy, { passive: true }); spy();
+  const inp = document.querySelector('.search input');
+  if (inp) {
+    addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); inp.focus(); } });
+    inp.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; const q = inp.value.trim().toLowerCase(); const h = [...art.querySelectorAll('h2,h3')].find((x) => x.textContent.toLowerCase().includes(q)) || [...art.querySelectorAll('p,li,td')].find((x) => x.textContent.toLowerCase().includes(q)); if (h) { h.scrollIntoView({ behavior: 'smooth', block: 'center' }); h.animate([{ background: 'color-mix(in srgb, var(--accent) 22%, transparent)' }, { background: 'transparent' }], 1600); } });
+  }
+};
+/** 1200×630 share card drawn with the glow engine. Resolves a canvas. */
+UI.MARK = ['M1.5 2.5h5.2v6.2H3.6zM8.1 2.5h5.2v6.2H8.1zM14.7 2.5h5.2v6.2h-5.2zM21.3 2.5h5.2l-2.1 6.2h-3.1z', 'M4.4 10.6h8.9v6.4H6.6zM14.7 10.6h8.9L21.4 17h-6.7z', 'M7.3 18.9h13.4l-2.6 7.6h-8.2z'];
+UI.card = async function ({ title, line2, line3, foot, right }) {
+  try { await document.fonts.ready; } catch (e) {}
+  const W = 1200, H = 630, host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-20000px;top:0;width:1200px;height:630px;pointer-events:none';
+  const gc = document.createElement('canvas'); gc.style.cssText = 'width:1200px;height:630px;display:block'; host.appendChild(gc); document.body.appendChild(host);
+  const w = 320, h = 168, f = NN.field(gc, w, h, NN.theme().heat), g = f.g;
+  f.begin();
+  const rim = () => g.arc(w * .6, h * 2.6, h * 2.08, Math.PI * 1.08, Math.PI * 1.92);
+  [[.08, 60], [.14, 26], [.26, 9], [.7, 2.2]].forEach(([a, lw]) => { g.globalAlpha = a; g.lineWidth = lw; g.beginPath(); rim(); g.stroke(); });
+  g.save(); g.translate(214, 14); g.scale(3.3, 3.3);
+  [.34, .6, .95].forEach((a, i) => { g.globalAlpha = a; g.fill(new Path2D(UI.MARK[i])); });
+  g.restore(); g.globalAlpha = 1;
+  f.present(4.2, 1.05, .025, 11, .7);
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const c = out.getContext('2d');
+  c.drawImage(gc, 0, 0, W, H); host.remove();
+  const sh = c.createLinearGradient(0, 0, 820, 0); sh.addColorStop(0, 'rgba(4,6,11,.88)'); sh.addColorStop(.75, 'rgba(4,6,11,.45)'); sh.addColorStop(1, 'rgba(4,6,11,0)');
+  c.fillStyle = sh; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#ecf1f8'; c.save(); c.translate(80, 66); c.scale(1.65, 1.65); [.5, .75, 1].forEach((a, i) => { c.globalAlpha = a; c.fill(new Path2D(UI.MARK[i])); }); c.restore(); c.globalAlpha = 1;
+  c.font = '800 30px Manrope, sans-serif'; c.textBaseline = 'middle'; c.fillText('PRIOR', 140, 90);
+  c.textBaseline = 'alphabetic';
+  c.font = '700 86px Manrope, sans-serif'; c.fillText(title, 76, 300);
+  c.font = '500 40px "Geist Mono", monospace'; c.fillStyle = '#ecf1f8'; c.fillText(line2, 80, 372);
+  c.font = '500 24px Manrope, sans-serif'; c.fillStyle = 'rgba(236,241,248,.72)'; c.fillText(line3, 80, 420);
+  c.font = '500 20px Manrope, sans-serif'; c.fillStyle = 'rgba(236,241,248,.66)'; c.fillText(foot, 80, 566);
+  c.textAlign = 'right'; c.fillText(right || '', 1120, 566);
+  return out;
+};
+CONFIG.domain = '';                          // e.g. 'prior.fun' once the domain is live; empty uses the page's host
+UI.host = () => CONFIG.domain || (location.host && !/^(localhost|127\.)/.test(location.host) ? location.host : 'PRIOR');
+</script>
+<script>
+UI.boot(); UI.docs();
+const $ = (s) => document.querySelector(s), C = CONFIG;
+document.querySelectorAll('[data-registry]').forEach((e) => (e.textContent = C.registry));
+
+</script>
+</body>
+</html>

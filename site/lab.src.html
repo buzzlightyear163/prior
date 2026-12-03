@@ -1,0 +1,214 @@
+<!-- @head Q-day lab · PRIOR | Break ed25519 on purpose and watch the earliest claim win. Knock out witnesses and watch the anchor recover. -->
+<!-- @rail lab -->
+
+<main id="main">
+  <div class="tabs">
+    <div class="wrap"><nav aria-label="Lab"><a href="#qday" aria-current="page">Q-day</a><a href="#faults">Witness faults</a><a href="#bench">Key bench</a></nav></div>
+  </div>
+  <div class="wrap">
+    <!-- Q-DAY -->
+    <section id="qday" style="scroll-margin-top:80px">
+      <header class="page-head"><div class="title"><h1 class="t-h1">Q-day lab</h1><span class="chip" data-tone="hot"><i></i>Real keys · simulated chain</span></div></header>
+      <p class="lede" style="margin:-8px 0 var(--s6)">Alice files a claim. Then ed25519 breaks and an attacker can sign as Alice. Every key and signature below is real and checked in this page. Only the chain is simulated.</p>
+      <div class="grid-app">
+        <section class="panel">
+          <header><h2>The scenario</h2><span class="aside" id="qAside">SLH-DSA-SHA2-128f in this lab, for speed</span></header>
+          <div class="body">
+            <ol class="flow" id="qflow"></ol>
+            <div class="row-btns" id="qact" style="margin-top:var(--s4)"></div>
+          </div>
+        </section>
+        <aside>
+          <section class="panel" data-flush>
+            <header><h2>Simulated registry</h2><span class="aside">oldest first</span></header>
+            <div class="body scroll-x"><table class="table"><thead><tr><th>Slot</th><th>Signed as</th><th>By</th></tr></thead><tbody id="ledger"><tr><td colspan="3" class="muted">Empty.</td></tr></tbody></table></div>
+          </section>
+        </aside>
+      </div>
+      <section class="panel" data-flush id="duel" hidden style="margin-top:var(--s4)">
+        <header><h2>Both reveal</h2><span class="aside">every check runs here</span></header>
+        <div class="body scroll-x"><table class="table checks"><thead><tr><th>Check</th><th>Alice</th><th>Attacker</th></tr></thead><tbody id="duelRows"></tbody></table></div>
+        <div class="body" style="border-top:1px solid var(--line)"><p class="big-verdict" id="duelVerdict" style="font-size:var(--t-h2)"></p><p class="muted" id="duelNote" style="margin-top:6px"></p></div>
+      </section>
+    </section>
+
+    <!-- FAULTS -->
+    <section id="faults" style="scroll-margin-top:80px;margin-top:var(--s9)">
+      <header class="page-head"><div class="title"><h2 class="t-h1">Witness faults</h2><span class="chip" id="fChip" data-tone="live"><i></i>Healthy · emulated</span></div></header>
+      <p class="lede" style="margin:-8px 0 var(--s5)">Seven witnesses, quorum five. Knock some out and watch the leader fall back and the anchor recover.</p>
+      <div class="panel" style="margin-bottom:var(--s4)"><div class="body" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <button class="btn btn-secondary btn-sm" id="fLeader">Crash the leader</button>
+        <select class="select" id="fWit" aria-label="Witness"></select><button class="btn btn-secondary btn-sm" id="fCrash">Crash it</button>
+        <select class="select" id="fReg" aria-label="Region"></select><button class="btn btn-secondary btn-sm" id="fCut">Cut it off</button><button class="btn btn-secondary btn-sm" id="fSlow">Slow it down</button>
+        <button class="btn btn-secondary btn-sm" id="fRpc">Slow RPC</button>
+        <button class="btn btn-primary btn-sm" id="fHeal" style="margin-left:auto">Heal all</button>
+      </div></div>
+      <div class="figrow">
+        <div><span class="k">Round</span><span class="v num" id="lRound">—</span></div>
+        <div><span class="k">Leader</span><span class="v num" id="lLeader">—</span></div>
+        <div><span class="k">Last anchor</span><span class="v num"><span id="lAnchor">—</span><small>ms</small></span></div>
+        <div><span class="k">Fallbacks this visit</span><span class="v num" id="lFb">0</span></div>
+      </div>
+      <div class="grid-app">
+        <section class="panel"><header><h2 id="lTitle">Latest round</h2><span class="aside">ms after the round's last slot</span></header><div class="body scroll-x" id="lTl"><div class="skel" style="height:300px"></div></div></section>
+        <aside>
+          <section class="panel"><header><h2>Log</h2></header><div class="body"><ul class="list" id="log"><li class="faint" style="display:block">Waiting for the next round.</li></ul></div></section>
+          <section class="panel" id="resultCard" hidden><header><h2>Result</h2><span class="aside">since your first fault</span></header><div class="body" id="result"></div></section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- BENCH -->
+    <section id="bench" style="scroll-margin-top:80px;margin-top:var(--s9)">
+      <header class="page-head"><div class="title"><h2 class="t-h1">Key bench</h2><span class="chip" data-tone="final"><i></i>Measured in your browser</span></div><button class="btn btn-primary btn-sm" id="benchBtn">Run the bench</button></header>
+      <p class="lede" style="margin:-8px 0 var(--s5)">The four SLH-DSA sets PRIOR accepts, timed on this device. Small sets sign slowly and keep signatures short; fast sets do the opposite.</p>
+      <section class="panel" data-flush><div class="body scroll-x"><table class="table"><thead><tr><th>Key</th><th class="r">Public key</th><th class="r">Secret key</th><th class="r">Signature</th><th class="r">Keygen</th><th class="r">Sign</th><th class="r">Verify</th></tr></thead><tbody id="benchRows"></tbody></table></div></section>
+      <p class="t-small faint" style="margin-top:var(--s3)" id="benchNote">Runs in a worker, so the page keeps moving. The slowest set takes a few seconds.</p>
+    </section>
+    <div style="height:var(--s9)"></div>
+  </div>
+</main>
+
+<!-- @foot -->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script src="pq.js"></script>
+<script>
+UI.boot();
+const $ = (s) => document.querySelector(s), C = CONFIG, enc = new TextEncoder(), ALG = 'SLH-DSA-SHA2-128f';
+const ms = (x) => (x >= 1000 ? NN.num(x / 1000, 2) + ' s' : NN.num(x, x < 10 ? 1 : 0) + ' ms');
+
+/* ---------- Q-day scenario ---------- */
+const Q = { st: ['todo', 'todo', 'todo', 'todo'], what: ['Alice forges a key and files her claim, years before Q-day.', 'A quantum computer runs Shor\'s algorithm on Alice\'s public key and recovers her ed25519 secret key.', 'The attacker forges Alice\'s wallet signature and files a claim of his own for her wallet.', 'Both reveal their post-quantum keys. The registry rule decides.'], ledger: [], skip: false };
+const NAMES = ['Alice registers', 'Q-day', 'The attacker files', 'Both reveal'];
+function qpaint() {
+  $('#qflow').innerHTML = NAMES.map((n, i) => `<li data-s="${Q.st[i]}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="name">${n}</span><span class="t"></span><span class="what">${Q.what[i]}</span></li>`).join('');
+  $('#ledger').innerHTML = Q.ledger.length ? Q.ledger.map((e) => `<tr><td class="mono">${NN.int(e.slot)}</td><td class="mono">${NN.short(e.wallet, 4, 4)}</td><td>${e.by}</td></tr>`).join('') : '<tr><td colspan="3" class="muted">Empty.</td></tr>';
+}
+function qact(label, fn, extra = '') { $('#qact').innerHTML = `<button class="btn btn-primary" id="qgo">${label}</button>${extra}`; $('#qgo').onclick = async () => { $('#qgo').disabled = true; await fn(); }; }
+async function party(walletKey, label) {
+  const wallet = B58.enc(PQLIB.ed25519.getPublicKey(walletKey)), k = await PQLIB.keygen(ALG);
+  const statement = CLAIM.statement({ wallet, alg: ALG, publicKey: HEX.enc(k.publicKey), time: Date.now() }), m = enc.encode(statement);
+  const s = await PQLIB.sign(ALG, m, k.secretKey);
+  return { label, wallet, k, statement, commit: CLAIM.commit(statement), walletSig: PQLIB.ed25519.sign(m, walletKey), pqSig: s.signature };
+}
+const A = {};
+function start() {
+  Q.st = ['todo', 'todo', 'todo', 'todo']; Q.ledger = []; $('#duel').hidden = true; A.aliceKey = PQLIB.rand(32); A.alice = null; A.mallory = null;
+  qpaint();
+  qact('Alice registers', step1, ' <button class="btn btn-quiet" id="skipA">Skip Alice\'s claim</button>');
+  $('#skipA').onclick = () => { Q.skip = true; Q.st[0] = 'fail'; Q.what[0] = 'Alice never filed a claim.'; qpaint(); qact('Q-day', step2); };
+}
+async function step1() {
+  Q.skip = false; Q.st[0] = 'run'; qpaint();
+  A.alice = await party(A.aliceKey, 'Alice');
+  Q.ledger.push({ slot: SOL.slot(), wallet: A.alice.wallet, commit: A.alice.commit, by: 'Alice', who: A.alice });
+  Q.st[0] = 'done'; Q.what[0] = `Claim filed in slot ${NN.int(SOL.slot())}. Key ${ALG}, commitment <span class="mono">${A.alice.commit.slice(0, 12)}…</span>`; qpaint();
+  qact('Q-day', step2);
+}
+async function step2() {
+  Q.st[1] = 'done'; Q.what[1] = 'Shor\'s algorithm recovers Alice\'s ed25519 secret key from her public key. In this lab the recovered key is simply Alice\'s key: no quantum computer was harmed.'; qpaint();
+  qact('The attacker files', step3);
+}
+async function step3() {
+  Q.st[2] = 'run'; qpaint();
+  A.mallory = await party(A.aliceKey, 'Attacker');                 // signs as Alice with the recovered key
+  const slot = SOL.slot() + 1300000;
+  Q.ledger.push({ slot, wallet: A.mallory.wallet, commit: A.mallory.commit, by: 'Attacker', who: A.mallory });
+  const forged = PQLIB.ed25519.verify(A.mallory.walletSig, enc.encode(A.mallory.statement), B58.dec(A.mallory.wallet));
+  Q.st[2] = 'done'; Q.what[2] = `Filed for Alice's wallet in slot ${NN.int(slot)}, about six days later. His forged wallet signature verifies: <b>${forged ? 'yes' : 'no'}</b>. After Q-day, ed25519 proves nothing.`; qpaint();
+  qact('Both reveal', step4);
+}
+async function step4() {
+  Q.st[3] = 'run'; qpaint();
+  const ledger = [...Q.ledger].sort((a, b) => a.slot - b.slot), first = ledger[0];
+  const check = async (p) => {
+    if (!p) return null;
+    const m = enc.encode(p.statement), text = CLAIM.reveal({ wallet: p.wallet, commitment: p.commit, time: Date.now() });
+    const rv = await PQLIB.sign(ALG, enc.encode(text), p.k.secretKey);
+    const e = ledger.find((x) => x.who === p);
+    return {
+      ed: PQLIB.ed25519.verify(p.walletSig, m, B58.dec(p.wallet)),
+      pq: (await PQLIB.verify(ALG, p.pqSig, m, p.k.publicKey)).ok,
+      rev: (await PQLIB.verify(ALG, rv.signature, enc.encode(text), p.k.publicKey)).ok,
+      onchain: !!e, slot: e && e.slot, first: e === first,
+    };
+  };
+  const a = await check(A.alice), m = await check(A.mallory);
+  const cell = (r, k, yes = 'Pass', no = 'Fail') => (!r ? '<span class="muted">No claim</span>' : r[k] ? `<span class="chip" data-tone="ok"><i></i>${yes}</span>` : `<span class="chip" data-tone="warn"><i></i>${no}</span>`);
+  $('#duelRows').innerHTML = [
+    ['Wallet signature, ed25519', 'ed'], ['Post-quantum signature on the claim', 'pq'], ['Fresh reveal with the committed key', 'rev'], ['Claim found in the registry', 'onchain'],
+  ].map(([l, k]) => `<tr><td>${l}</td><td>${cell(a, k)}</td><td>${cell(m, k)}</td></tr>`).join('')
+    + `<tr><td><b>Earliest claim for the wallet</b></td><td>${!a ? '<span class="muted">No claim</span>' : a.first ? `<span class="chip" data-tone="final"><i></i>Slot ${NN.int(a.slot)}</span>` : '<span class="chip" data-tone="warn"><i></i>Later</span>'}</td><td>${m.first ? `<span class="chip" data-tone="final"><i></i>Slot ${NN.int(m.slot)}</span>` : `<span class="chip" data-tone="warn"><i></i>Later</span>`}</td></tr>`;
+  $('#duel').hidden = false;
+  $('#duelVerdict').textContent = a && a.first ? 'Alice wins. Her claim came first.' : 'The attacker wins.';
+  $('#duelNote').textContent = a && a.first ? 'Both sides pass every signature check. Only the slot separates them, and Alice filed before anyone could sign as her.' : 'With no earlier claim, the attacker\'s claim is the first one for the wallet. That is why the claim has to come first.';
+  Q.st[3] = 'done'; Q.what[3] = 'Every signature passes on both sides. The earliest claim decides.'; qpaint();
+  qact(a ? 'Run it without Alice\'s claim' : 'Run it with Alice\'s claim', async () => { start(); if (a) { $('#skipA').click(); } });
+  $('#duel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+start();
+
+/* ---------- witness faults ---------- */
+NET.W.forEach((w) => $('#fWit').insertAdjacentHTML('beforeend', `<option value="${w.i}">${w.name}</option>`));
+C.regions.forEach(([c, n], i) => $('#fReg').insertAdjacentHTML('beforeend', `<option value="${i}">${c} · ${n}</option>`));
+const log = []; let fb = 0, lastR = 0, since = null, under = [];
+const note = (t) => { log.unshift(t); log.length = Math.min(log.length, 8); $('#log').innerHTML = log.map((x) => `<li style="display:block;font-size:.8125rem">${x}</li>`).join(''); };
+const chipF = () => { const f = NET.faults(), c = $('#fChip'); c.dataset.tone = f.length ? 'warn' : 'live'; c.lastChild.textContent = f.length ? `${f.length} fault${f.length > 1 ? 's' : ''} · emulated` : 'Healthy · emulated'; };
+const fault = (type, target, text) => { NET.fault(type, target); if (since === null) since = NET.now(); note(`<b>${text}</b> <span class="faint">from round ${NN.int(NET.now())}</span>`); chipF(); };
+$('#fLeader').onclick = () => { const r = NET.rec(NET.now()); const w = NET.W.find((x) => x.i === r.leader) || NET.W.find((x) => x.region === NET.regionOf(NET.now())); fault('crash', w.i, `Crashed the leader ${w.name}`); };
+$('#fCrash').onclick = () => { const w = NET.W[+$('#fWit').value]; fault('crash', w.i, `Crashed ${w.name}`); };
+$('#fCut').onclick = () => { const i = +$('#fReg').value; fault('partition', i, `Cut off ${C.regions[i][0]}`); };
+$('#fSlow').onclick = () => { const i = +$('#fReg').value; fault('slow', i, `Slowed ${C.regions[i][0]} by 420 ms`); };
+$('#fRpc').onclick = () => fault('rpc', null, 'Slowed every RPC read by 650 ms');
+$('#fHeal').onclick = () => { NET.heal(); note('<b>Healed everything</b>'); chipF(); showResult(); };
+function showResult() {
+  if (!under.length) return;
+  const ok = under.filter((r) => Number.isFinite(r.anchored)), worst = Math.max(...ok.map((r) => r.anchored)), fbs = under.filter((r) => r.fallback).length;
+  $('#resultCard').hidden = false;
+  $('#result').innerHTML = `<p class="t-h2" style="margin-bottom:var(--s3)">${ok.length === under.length ? 'Every round anchored.' : `${NN.int(under.length - ok.length)} round${under.length - ok.length > 1 ? 's' : ''} missed.`}</p><ul class="list"><li><span class="k">01</span><span>Rounds under fault</span><span class="mono">${NN.int(under.length)}</span></li><li><span class="k">02</span><span>Anchored</span><span class="mono">${NN.int(ok.length)}</span></li><li><span class="k">03</span><span>Fallbacks</span><span class="mono">${NN.int(fbs)}</span></li><li><span class="k">04</span><span>Worst anchor</span><span class="mono">${ok.length ? NN.int(worst) + ' ms' : '—'}</span></li></ul>`;
+}
+function spec(r) {
+  const span = Math.max(2000, Math.ceil((Number.isFinite(r.anchored) ? r.anchored : 3000) / 250) * 250 + 250), seen = r.rows.filter((x) => !x.down).map((x) => x.seen);
+  return { span, step: span > 3000 ? 500 : 250, strong: [0, 1500], zone: { from: Math.min(...seen), to: Math.max(...seen), label: 'last slot confirms' },
+    rows: r.rows.map((x) => x.down ? { label: x.name, to: 0, pending: true, note: 'Down' } : Number.isFinite(x.arrive) ? { label: x.name, to: x.signed, tag: x.arrive, tagText: 'Sig', late: x.late, note: x.late ? 'Late' : '' } : { label: x.name, to: x.signed, late: true, note: 'Cut off' }),
+    foot: Number.isFinite(r.quorum) ? { label: 'Anchor', from: r.quorum, to: r.anchored, marks: [{ at: r.quorum, text: `quorum ${r.quorum.toFixed(0)}` }, { at: r.anchored, text: `anchored ${r.anchored.toFixed(0)}` }] } : { label: 'Anchor', marks: [] } };
+}
+function loop() {
+  const cur = NET.now(), done = cur - 1, r = NET.rec(done);
+  $('#lRound').textContent = NN.int(cur);
+  $('#lLeader').textContent = `${r.leaderCode}${r.fallback ? ' · fallback' : ''}`;
+  if (done !== lastR) {
+    lastR = done; if (r.fallback) fb++;
+    $('#lAnchor').textContent = Number.isFinite(r.anchored) ? NN.int(r.anchored) : 'missed';
+    $('#lFb').textContent = NN.int(fb);
+    $('#lTitle').textContent = `Round ${NN.int(done)} · leader ${r.leaderCode}`;
+    NN.timeline($('#lTl'), spec(r));
+    if (NET.faults().length) { under.push(r); showResult(); }
+    if (r.fallback) note(`Round ${NN.int(done)}: leader silent, fallback to ${NET.W[r.leader] ? NET.W[r.leader].name : r.leaderCode}, anchored ${Number.isFinite(r.anchored) ? 'in ' + NN.int(r.anchored) + ' ms' : 'late'}`);
+    else if (NET.faults().length) note(Number.isFinite(r.anchored) ? `Round ${NN.int(done)}: anchored by ${NET.W[r.leader].name} in ${NN.int(r.anchored)} ms` : `Round ${NN.int(done)}: no quorum, missed`);
+  }
+}
+loop(); setInterval(loop, 300);
+
+/* ---------- bench ---------- */
+const sizes = PQLIB.sizes;
+function benchPaint(res = {}) {
+  $('#benchRows').innerHTML = PQLIB.algs.map((a) => { const L = sizes[a], r = res[a] || {}; return `<tr><td class="mono">${a}${a === C.alg ? ' <span class="faint">default</span>' : ''}</td><td class="mono r">${L.publicKey} B</td><td class="mono r">${L.secretKey} B</td><td class="mono r">${NN.int(L.signature)} B</td><td class="mono r">${r.k != null ? ms(r.k) : r.run ? '…' : ''}</td><td class="mono r">${r.s != null ? ms(r.s) : r.run ? '…' : ''}</td><td class="mono r">${r.v != null ? ms(r.v) : r.run ? '…' : ''}</td></tr>`; }).join('');
+}
+benchPaint();
+$('#benchBtn').onclick = async () => {
+  const b = $('#benchBtn'); b.disabled = true; const res = {}, msg = enc.encode('PRIOR bench');
+  for (const a of PQLIB.algs) {
+    res[a] = { run: true }; benchPaint(res);
+    const k = await PQLIB.keygen(a); res[a].k = k.ms; benchPaint(res);
+    const s = await PQLIB.sign(a, msg, k.secretKey); res[a].s = s.ms; benchPaint(res);
+    const v = await PQLIB.verify(a, s.signature, msg, k.publicKey); res[a].v = v.ms; benchPaint(res);
+  }
+  try { const h = JSON.parse(localStorage.getItem('prior.bench') || '[]'); h.unshift({ t: Date.now(), ua: navigator.userAgent.slice(0, 120), res: Object.fromEntries(Object.entries(res).map(([a, r]) => [a, { k: r.k, s: r.s, v: r.v }])) }); localStorage.setItem('prior.bench', JSON.stringify(h.slice(0, 10))); } catch (e) {}
+  $('#benchNote').textContent = 'Saved on this device. Status shows your last runs.'; b.disabled = false; b.textContent = 'Run again';
+};
+</script>
+</body>
+</html>

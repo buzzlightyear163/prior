@@ -1,0 +1,170 @@
+<!-- @head PRIOR · Ownership that outlives the curve. | The first public network on Solana where wallets register a hash-based post-quantum key (NIST FIPS 205). If the curve ever breaks, your claim came first. -->
+<!-- @rail home arrive -->
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero bleed" data-scene data-label="Arrival" data-tone="accent">
+    <div class="horizon" data-horizon="intro dive" data-rim=".7"></div>
+    <div class="wrap">
+      <h1 class="t-hero"><span class="mask"><span data-arrive="l1">Your claim</span></span><span class="mask"><span data-arrive="l2">came first.</span></span></h1>
+      <p class="second" data-arrive="sub">Ownership that outlives the curve.</p>
+      <p class="sub" data-arrive="sub">The first public network on Solana where wallets register a hash-based post-quantum key. If ed25519 ever breaks, the earliest claim wins.</p>
+      <div class="actions" data-arrive="act">
+        <a class="btn btn-primary btn-lg" href="register.html">Register your wallet</a>
+        <a class="btn btn-secondary btn-lg" href="app.html">Open the registry</a>
+      </div>
+    </div>
+    <dl class="figs wrap" data-arrive="fig">
+      <div><dt>to file your claim</dt><dd>1<span>tx</span></dd></div>
+      <div><dt>on chain per wallet</dt><dd>32<span>bytes</span></dd></div>
+      <div><dt>hash-based, FIPS&nbsp;205</dt><dd>0<span>lattices</span></dd></div>
+    </dl>
+  </section>
+
+  <!-- ONE CLAIM: steps + live anchor timeline -->
+  <section class="band" data-scene data-label="One claim" data-tone="hot" aria-labelledby="h-slot">
+    <div class="wrap">
+      <div class="head2">
+        <h2 class="t-display" id="h-slot">One claim,<br>one transaction.</h2>
+        <p class="lede">Your browser forges a hash-based key. Your wallet and that key sign the same claim, and a 32-byte hash of it lands in a Solana slot. Every four seconds the witnesses fold the round's claims into a hash tree and sign the root.</p>
+      </div>
+      <ol class="steps" id="steps"></ol>
+      <figure class="figure">
+        <figcaption class="cap"><span id="tlCap">Reading the witnesses</span><a class="link" id="tlLink" href="app.html#anchors">Open round</a></figcaption>
+        <div class="scroll-x" id="timeline"><div class="skel" style="height:330px"></div></div>
+        <p class="t-small faint" style="margin-top:var(--s3)">One row per witness: the bar ends when its root is signed, the tag marks when that signature reached the leader. The anchor is final at five of seven.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ROTATION: glowing roll + schedule -->
+  <section class="band black" data-scene data-label="Leaders" data-tone="cool" aria-labelledby="h-rot">
+    <div class="wrap center">
+      <div class="roll" id="roll" data-size="lg"></div>
+      <h2 class="t-h1" id="h-rot" style="max-width:20ch;margin:var(--s6) auto 0">Every minute the anchor moves to another region.</h2>
+      <p class="lede" style="margin-top:var(--s4)">A term of 15 rounds belongs to one leader region. If its leader goes quiet for 1.5 s, the next region takes the round.</p>
+      <ol class="sched" id="sched" style="max-width:720px;margin-inline:auto;text-align:left"><li class="faint">Reading the schedule.</li></ol>
+      <a class="btn btn-secondary" href="witnesses.html">Witnesses</a>
+    </div>
+  </section>
+
+  <!-- PARTS -->
+  <section class="band line" data-scene data-label="PRIOR" data-tone="warm" aria-labelledby="h-parts">
+    <div class="wrap">
+      <h2 class="t-h2" id="h-parts" style="max-width:17ch;margin-bottom:var(--s7)">PRIOR is a registry and everything around it.</h2>
+      <div class="cards">
+        <a class="card" href="app.html"><div class="field" data-motif="bodies"></div><span class="title">Registry</span><span class="body">Every claim on chain, read straight from Solana.</span></a>
+        <a class="card" href="register.html"><div class="field" data-motif="core"></div><span class="title">Register</span><span class="body">Forge a hash-based key and file your claim in one transaction.</span></a>
+        <a class="card" href="lab.html"><div class="field" data-motif="gate"></div><span class="title">Q-day lab</span><span class="body">Break ed25519 on purpose and watch the earliest claim win.</span></a>
+        <a class="card" href="witnesses.html"><div class="field" data-motif="orbit"></div><span class="title">Witnesses</span><span class="body">Seven witnesses, five regions, one signed root per round.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEASURED -->
+  <section class="band" data-scene data-label="Measured" data-tone="accent" aria-labelledby="h-meas" style="padding-block:var(--s8)">
+    <div class="wrap">
+      <div class="strip-row">
+        <h2 class="t-h3" id="h-meas">Measured here</h2>
+        <dl class="readings">
+          <div><dt>Anchor</dt><dd><span id="mAnchor" data-count="0">0</span><small>ms · p50, emulated</small></dd></div>
+          <div><dt>Quorum</dt><dd><span id="mQuorum" data-count="0">0</span><small>ms · p50, emulated</small></dd></div>
+          <div><dt>Claims on chain</dt><dd><span id="mClaims">…</span><small id="mClaimsNote">live</small></dd></div>
+        </dl>
+        <a class="btn btn-secondary" href="status.html">Every measurement</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECIMEN: the paper -->
+  <section class="band specimen" data-scene data-label="The paper" data-tone="paper" aria-labelledby="h-paper">
+    <div class="wrap">
+      <div class="paper-stage">
+        <figure class="paper-ring" id="ring"><figcaption><span id="ringCap">Reading the term</span><span id="ringCount" class="faint"></span></figcaption></figure>
+      </div>
+      <p class="paper-by">I. Stewart · D. Ilie · A. Zamyatin · S. Werner · M. F. Torshizi · W. J. Knottenbelt · Royal Society Open Science, 2018</p>
+      <h2 class="paper-title" id="h-paper">Committing to quantum resistance</h2>
+      <p class="paper-lede">Commit to a quantum-safe key before the attack exists, reveal it after. The paper proposed it for Bitcoin. PRIOR runs it on Solana today, with hash-based keys from NIST FIPS 205.</p>
+      <div class="paper-actions"><a class="btn btn-lg btn-ink" href="whitepaper.html">Read both papers</a><a class="link-ink" href="docs.html#format">Spec</a></div>
+    </div>
+  </section>
+
+  <!-- BUILD / RUN -->
+  <section class="band" data-scene data-label="Build" data-tone="accent" aria-label="The format and how to read it">
+    <div class="wrap build">
+      <div>
+        <p class="eyebrow">The whole on-chain format</p>
+        <p class="code-line">memo("prior:v1:" + sha256(claim))</p>
+        <div class="row-btns"><a class="btn btn-primary" href="docs.html">Docs</a><a class="btn btn-secondary" href="register.html">Register</a></div>
+      </div>
+      <div>
+        <p class="eyebrow">Read the registry yourself</p>
+        <div class="cmd"><code id="cmd"></code><button class="copy" data-copy-from="#cmd">Copy</button></div>
+        <div class="row-btns"><a class="btn btn-secondary" href="run.html">Run it yourself</a></div>
+      </div>
+      <div class="ca" id="ca" hidden><b>$PRIOR</b><span class="mint"></span><button class="copy">Copy CA</button><a href="token.html">Token</a></div>
+    </div>
+  </section>
+
+  <!-- CLOSE -->
+  <section class="close bleed" data-scene data-label="Claim" data-tone="accent" aria-labelledby="h-close">
+    <div class="horizon" data-horizon></div>
+    <div class="wrap">
+      <h2 class="t-display" id="h-close" style="max-width:16ch">Q-day has no date. Your claim does.</h2>
+      <a class="btn btn-primary btn-lg" href="register.html">Register your wallet</a>
+    </div>
+  </section>
+</main>
+
+<!-- @foot -->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+const $ = (s) => document.querySelector(s), C = CONFIG;
+const st = NET.stats();
+$('#mAnchor').dataset.count = st.anchorP50.toFixed(0); $('#mQuorum').dataset.count = st.quorumP50.toFixed(0);
+UI.boot();
+$('#cmd').textContent = `curl -s ${C.rpc[1]} -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getSignaturesForAddress","params":["${C.registry}"]}'`;
+$('#steps').innerHTML = C.steps.map(([n, w], i) => `<li style="--c:${NN.heat(1 - i / (C.steps.length - 1))}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="name">${n}</span><span class="what">${w}</span></li>`).join('');
+
+const roll = NN.roll($('#roll'), C.regions.map((r) => r[1]));
+NN.ring($('#ring'), () => {
+  const cur = NET.now(), first = cur - (cur % C.window);
+  return { heats: Array.from({ length: C.window }, (_, i) => (first + i <= cur ? .3 + .7 * NET.heatOf(first + i, cur) : .12)), groups: C.regions.length, per: 2, on: NET.regionOf(cur) };
+});
+
+function drawTimeline() {
+  const r = NET.rec(NET.now() - 2), span = Math.max(2000, Math.ceil((Number.isFinite(r.anchored) ? r.anchored : 2000) / 250) * 250 + 250);
+  const seen = r.rows.filter((x) => !x.down).map((x) => x.seen);
+  $('#tlCap').textContent = `Round ${NN.int(r.round)} · slots ${NN.int(r.firstSlot)} to ${NN.int(r.lastSlot)} · leader ${r.leaderCode}${r.fallback ? ' (fallback)' : ''} · emulated`;
+  $('#tlLink').href = `app.html#anchor/${r.round}`;
+  NN.timeline($('#timeline'), {
+    aria: `Round ${r.round} anchor timeline`, span, step: 250, strong: [0],
+    zone: { from: Math.min(...seen), to: Math.max(...seen), label: 'last slot confirms' },
+    rows: r.rows.map((x) => x.down ? { label: x.name, to: 0, pending: true, note: 'Down' } : Number.isFinite(x.arrive)
+      ? { label: x.name, to: x.signed, tag: x.arrive, tagText: 'Sig', late: x.late, note: x.late ? 'Late · not in quorum' : '' }
+      : { label: x.name, to: x.signed, late: true, note: 'Cut off from the leader' }),
+    foot: { label: 'Anchor', from: r.quorum, to: r.anchored, marks: [{ at: r.quorum, text: `quorum ${r.quorum.toFixed(0)}` }, { at: r.anchored, text: `anchored ${r.anchored.toFixed(0)}` }] },
+  });
+}
+drawTimeline(); setInterval(drawTimeline, 4000);
+
+let lastRegion = -1;
+function tick() {
+  const cur = NET.now(), reg = NET.regionOf(cur), first = cur - (cur % C.window);
+  if (reg !== lastRegion) { roll.set(reg); lastRegion = reg; }
+  $('#ringCap').textContent = `${C.regions[reg][0]} · ${C.regions[reg][1]}, term ${NN.int(Math.floor(cur / C.window))}`;
+  $('#ringCount').textContent = `Round ${cur - first + 1} of ${C.window} · ${NN.int(cur)}`;
+  const runs = []; let w = Math.floor(cur / C.window) + 1;
+  while (runs.length < 3) { runs.push([NET.regionOf(w * C.window), w]); w++; }
+  const ms = C.roundSlots * SOL.slotMs();
+  $('#sched').innerHTML = runs.map(([rg, t]) => `<li><span class="code">${C.regions[rg][0]}</span><span>${C.regions[rg][1]}</span><span class="win">term ${NN.int(t)}</span><span class="in">in ${NN.int(Math.max(0, (t * C.window - cur) * ms - (SOL.slot() % C.roundSlots) * SOL.slotMs()) / 1000)} s</span></li>`).join('');
+}
+tick(); setInterval(tick, 250);
+
+REG.load().then((l) => { $('#mClaims').textContent = NN.int(l.length); $('#mClaimsNote').textContent = l.length ? 'live from Solana' : 'live · be the first'; })
+  .catch(() => { $('#mClaims').textContent = '—'; $('#mClaimsNote').textContent = 'Solana RPC did not answer'; });
+</script>
+</body>
+</html>

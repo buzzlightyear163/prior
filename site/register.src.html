@@ -1,0 +1,209 @@
+<!-- @head Register · PRIOR | Forge a hash-based post-quantum key in your browser and file your claim on Solana in one transaction. -->
+<!-- @rail register -->
+
+<main id="main">
+  <div class="wrap">
+    <header class="page-head">
+      <div class="title"><h1 class="t-h1">Register</h1><span class="chip" id="mode" data-tone="live"><i></i>Solana mainnet</span></div>
+      <div class="controls"><label class="t-small muted" for="alg" style="align-self:center">Key</label><select class="select" id="alg" aria-label="Post-quantum key type"></select></div>
+    </header>
+    <p class="lede" style="margin:-8px 0 var(--s6)">One transaction files your claim. Your browser forges a hash-based key, your wallet and that key sign the same statement, and only its SHA-256 goes on chain. The key stays with you.</p>
+
+    <div class="grid-app">
+      <section class="panel">
+        <header><h2>Your claim</h2><span class="aside" id="who">No wallet yet</span></header>
+        <div class="body flowbody">
+          <ol class="flow" id="flow"></ol>
+          <div class="row-btns" id="act" style="margin-top:var(--s4)"></div>
+          <p class="t-small" id="msg" style="margin-top:var(--s3);min-height:1.5em" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <aside>
+        <section class="panel">
+          <header><h2>Wallet</h2><span class="aside" id="wcount"></span></header>
+          <div class="body" id="wallets"><p class="muted t-small">Looking for wallets in this browser.</p></div>
+        </section>
+        <section class="panel">
+          <header><h2>Goes on chain</h2><span class="aside" id="memoLen">73 bytes</span></header>
+          <div class="body">
+            <p class="mono" id="memo" style="word-break:break-all;font-size:.75rem">prior:v1:<span class="faint">sha256 of your statement</span></p>
+            <p class="t-small faint" style="margin-top:var(--s3)">A Memo v1 instruction with the registry <span class="mono">PRiorRegistry…</span> as a read-only account. Fee about 0.0000056 SOL. Nothing else.</p>
+          </div>
+        </section>
+        <section class="panel">
+          <header><h2>You keep</h2></header>
+          <div class="body">
+            <ul class="list">
+              <li><span class="k">01</span><span>Post-quantum secret key</span><span class="mono muted" id="kSk">64 B</span></li>
+              <li><span class="k">02</span><span>Statement and both signatures</span><span class="mono muted" id="kSig">7 920 B</span></li>
+              <li><span class="k">03</span><span>Transaction and slot</span><span class="mono muted">on chain</span></li>
+            </ul>
+            <p class="t-small faint" style="margin-top:var(--s3)">The key cannot be rebuilt from your wallet, by design: anyone who breaks ed25519 could rebuild it too. Keep the claim file offline.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel" style="margin-top:var(--s4)">
+      <header><h2>Statement</h2><span class="aside">signed by your wallet and by the new key</span></header>
+      <div class="body"><pre class="stmt" id="stmt"><span class="faint">Choose a wallet to see the statement you will sign.</span></pre></div>
+    </section>
+
+    <section class="panel" style="margin-top:var(--s4)">
+      <header><h2>Timeline</h2><span class="aside">ms of work, your clicks not counted · Witness is emulated</span></header>
+      <div class="body scroll-x" id="timeline"><p class="muted t-small">Each step lands here with its time as it happens.</p></div>
+    </section>
+
+    <section id="done" hidden style="margin-top:var(--s7)">
+      <div class="head2" style="margin-bottom:var(--s5)">
+        <div><span class="chip" data-tone="final" id="doneChip"><i></i>Prior</span><h2 class="t-display" id="doneTitle" style="margin-top:var(--s3)">Claimed prior.</h2></div>
+        <p class="lede" id="doneLede"></p>
+      </div>
+      <img class="card-out" id="cardImg" alt="Your PRIOR claim card">
+      <div class="row-btns" style="margin-top:var(--s4)">
+        <button class="btn btn-primary" id="dlCard">Save card</button>
+        <a class="btn btn-secondary" id="shareX" target="_blank" rel="noopener">Post on X</a>
+        <button class="btn btn-secondary" id="dlPublic">Public proof, no secret</button>
+        <a class="btn btn-quiet" href="verify.html">Verify it</a>
+      </div>
+    </section>
+    <div style="height:var(--s9)"></div>
+  </div>
+</main>
+
+<!-- @foot -->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script src="pq.js"></script>
+<script>
+UI.boot();
+const $ = (s) => document.querySelector(s), C = CONFIG, enc = new TextEncoder();
+const STEPS = [['00', 'Wallet', 'Connect the wallet you want to protect.'], ['01', 'Forge', 'A fresh SLH-DSA key, made in this page.'], ['02', 'Bind', 'Your wallet and the new key sign the statement.'], ['03', 'Commit', 'The statement\'s SHA-256 goes into one Memo transaction.'], ['04', 'Land', 'Solana confirms it. The slot is your timestamp.'], ['05', 'Witness', 'Witnesses sign the root of the round. Emulated.'], ['06', 'Keep', 'Download the claim file and keep it offline.']];
+const S = { step: 0, st: STEPS.map(() => 'todo'), what: STEPS.map((s) => s[2]), ms: [], alg: C.alg, wallet: null, demo: false };
+PQLIB.algs.forEach((a) => $('#alg').insertAdjacentHTML('beforeend', `<option value="${a}"${a === C.alg ? ' selected' : ''}>${a.replace('SLH-DSA-SHA2-', 'SLH-DSA ')}${a === C.alg ? ' · default' : a.endsWith('f') ? ' · fast, larger signature' : ''}</option>`));
+$('#alg').onchange = (e) => { S.alg = e.target.value; const L = PQLIB.sizes[S.alg]; $('#kSk').textContent = `${L.secretKey} B`; $('#kSig').textContent = `${NN.int(L.signature + 64)} B`; };
+
+function paint() {
+  $('#flow').innerHTML = STEPS.map(([n, name], i) => `<li data-s="${S.st[i]}"><span class="n">${n}</span><span class="name">${name}</span><span class="t">${S.ms[i] != null ? (S.ms[i] >= 1000 ? NN.num(S.ms[i] / 1000, 2) + ' s' : NN.int(S.ms[i]) + ' ms') : S.st[i] === 'run' ? '…' : ''}</span><span class="what">${S.what[i]}</span></li>`).join('');
+  const done = S.ms.slice(1).filter((x) => x != null);
+  if (done.length) {
+    let t = 0; const ends = []; for (let i = 1; i < STEPS.length - 1; i++) { if (S.ms[i] == null) break; t += S.ms[i]; ends[i] = t; }
+    const span = Math.max(1000, Math.ceil(t / 500) * 500 + 500), step = span > 12000 ? 2000 : span > 6000 ? 1000 : 500;
+    NN.timeline($('#timeline'), { aria: 'Your claim, step by step', span, step, strong: [0],
+      rows: [1, 2, 3, 4].filter((i) => ends[i]).map((i) => ({ label: STEPS[i][1], to: ends[i] })),
+      foot: { label: 'Witness', from: ends[4], to: ends[5], marks: ends[5] ? [{ at: ends[4], text: `slot ${NN.int(S.slot)}` }, { at: ends[5], text: 'anchored' }] : ends[4] ? [{ at: ends[4], text: `slot ${NN.int(S.slot)}` }] : [] } });
+  }
+}
+function set(i, st, what, ms) { S.st[i] = st; if (what != null) S.what[i] = what; if (ms != null) S.ms[i] = ms; paint(); }
+function msg(t, bad) { const m = $('#msg'); m.textContent = t || ''; m.style.color = bad ? 'var(--bad)' : 'var(--muted)'; }
+function act(html) { $('#act').innerHTML = html; }
+
+/* ---------- 00 wallet ---------- */
+function listWallets() {
+  const ws = WALLET.list();
+  $('#wcount').textContent = ws.length ? `${ws.length} found` : '';
+  $('#wallets').innerHTML = (ws.length ? ws.map((w, i) => `<button class="walletbtn" data-i="${i}">${w.icon ? `<img src="${UI.esc(w.icon)}" alt="">` : ''}${UI.esc(w.name)}</button>`).join('')
+    : '<p class="t-small muted">No Solana wallet in this browser. Open this page in Phantom, Solflare or Backpack, or try the flow without one.</p>')
+    + '<button class="btn btn-quiet btn-sm" id="demoBtn" style="margin-top:10px;padding:0">Try it without a wallet</button>';
+  $('#wallets').querySelectorAll('.walletbtn').forEach((b) => (b.onclick = () => useWallet(ws[+b.dataset.i])));
+  $('#demoBtn').onclick = useDemo;
+  if (S.step === 0) act(ws.length ? `<button class="btn btn-primary btn-lg" id="go0">Connect ${UI.esc(ws[0].name)}</button>` : `<button class="btn btn-primary btn-lg" id="go0">Try it without a wallet</button>`), ($('#go0').onclick = () => (ws.length ? useWallet(ws[0]) : useDemo()));
+}
+WALLET.on(listWallets); setTimeout(listWallets, 400);
+async function useWallet(w) {
+  set(0, 'run', `Waiting for ${UI.esc(w.name)}.`); msg('');
+  try { S.wallet = await WALLET.connect(w); S.demo = false; connected(`${UI.esc(w.name)} · ${NN.short(S.wallet, 6, 6)}`); }
+  catch (e) { set(0, 'todo', STEPS[0][2]); msg('The wallet did not connect: ' + (e.message || e), true); }
+}
+function useDemo() {
+  const sk = PQLIB.rand(32); S.demoKey = sk; S.wallet = B58.enc(PQLIB.ed25519.getPublicKey(sk)); S.demo = true;
+  const m = $('#mode'); m.dataset.tone = 'hot'; m.lastChild.textContent = 'Demo · nothing is sent';
+  connected(`Demo wallet · ${NN.short(S.wallet, 6, 6)}`);
+}
+function connected(label) {
+  $('#who').textContent = label; set(0, 'done', label); S.step = 1;
+  act('<button class="btn btn-primary btn-lg" id="go1">Forge and sign</button>'); $('#go1').onclick = forgeAndBind;
+  msg(S.demo ? 'Demo: the wallet is a throwaway key made in this page. The claim will not go on chain.' : '');
+  $('#stmt').textContent = CLAIM.statement({ wallet: S.wallet, alg: S.alg, publicKey: '·'.repeat(PQLIB.sizes[S.alg].publicKey * 2), time: Date.now() });
+  if (!S.demo) REG.byWallet(S.wallet).then((m) => { if (m.length) msg(`This wallet already claimed in slot ${NN.int(m[0].slot)}. A new claim is later; it only counts if the earlier one is never revealed, for example if you lost that file.`); }).catch(() => {});
+}
+
+/* ---------- 01 forge + 02 bind ---------- */
+async function forgeAndBind() {
+  act(''); $('#alg').disabled = true;
+  try {
+    set(1, 'run', `Forging ${S.alg} in this page.`);
+    const k = await PQLIB.keygen(S.alg); S.pk = HEX.enc(k.publicKey); S.sk = HEX.enc(k.secretKey);
+    set(1, 'done', `${S.alg} · public key <span class="mono">${S.pk.slice(0, 16)}…</span>`, k.ms);
+    S.time = Date.now(); S.statement = CLAIM.statement({ wallet: S.wallet, alg: S.alg, publicKey: S.pk, time: S.time });
+    $('#stmt').textContent = S.statement;
+    set(2, 'run', S.demo ? 'Signing with the demo wallet.' : 'Approve the message in your wallet. It costs nothing.');
+    const msgB = enc.encode(S.statement);
+    const t0 = performance.now();
+    const ws = S.demo ? PQLIB.ed25519.sign(msgB, S.demoKey) : await WALLET.signMessage(msgB);
+    const tw = performance.now() - t0;
+    S.walletSig = B58.enc(ws);
+    if (!PQLIB.ed25519.verify(ws, msgB, B58.dec(S.wallet))) throw new Error('The wallet signature does not verify.');
+    set(2, 'run', `Wallet signed. Now signing with ${S.alg}${S.alg.endsWith('s') ? ', about a second' : ''}.`);
+    const sg = await PQLIB.sign(S.alg, msgB, k.secretKey); S.pqSig = HEX.enc(sg.signature);
+    const v = await PQLIB.verify(S.alg, sg.signature, msgB, k.publicKey);
+    if (!v.ok) throw new Error('The post-quantum signature does not verify.');
+    set(2, 'done', `Both signatures verify. ed25519 64 B, ${S.alg} ${NN.int(sg.signature.length)} B in ${NN.int(sg.ms)} ms.`, (S.demo ? tw : 0) + sg.ms + v.ms);
+    S.commitment = CLAIM.commit(S.statement);
+    $('#memo').textContent = CLAIM.memo(S.commitment); $('#memoLen').textContent = `${CLAIM.memo(S.commitment).length} bytes`;
+    S.step = 3;
+    act(`<button class="btn btn-primary btn-lg" id="go3">${S.demo ? 'File it (demo)' : 'File it on Solana'}</button>`); $('#go3').onclick = commit;
+    msg(S.demo ? '' : 'Next, your wallet asks you to approve one transaction. The fee is about 0.0000056 SOL.');
+  } catch (e) { const i = S.st.indexOf('run'); set(i < 0 ? 1 : i, 'fail', UI.esc(e.message || String(e))); $('#alg').disabled = false; act('<button class="btn btn-secondary" id="retry">Try again</button>'); $('#retry').onclick = forgeAndBind; }
+}
+
+/* ---------- 03 commit, 04 land, 05 witness ---------- */
+async function commit() {
+  act(''); msg('');
+  try {
+    set(3, 'run', S.demo ? 'Building the transaction. Demo: it is not sent.' : 'Approve the transaction in your wallet.');
+    const t0 = performance.now();
+    if (S.demo) { await new Promise((r) => setTimeout(r, 350)); const bytes = WALLET.memoTx(B58.dec(S.wallet), C.registry, CLAIM.memo(S.commitment)); S.tx = null; set(3, 'done', `Demo transaction, ${bytes.length} bytes, not sent.`, performance.now() - t0); }
+    else { S.tx = await WALLET.sendMemo(CLAIM.memo(S.commitment)); set(3, 'done', `Sent · <a class="link mono" href="${UI.solscan(S.tx)}" target="_blank" rel="noopener">${NN.short(S.tx, 6, 6)}</a>`, performance.now() - t0); }
+    set(4, 'run', 'Waiting for Solana to confirm.');
+    const t1 = performance.now();
+    if (S.demo) { await new Promise((r) => setTimeout(r, 900 + 500 * Math.random())); S.slot = SOL.slot() + 1; set(4, 'done', `Demo slot ${NN.int(S.slot)}. A real claim lands in about the same time.`, performance.now() - t1); }
+    else { const r = await WALLET.confirm(S.tx, t1); S.slot = r.slot; set(4, 'done', `Confirmed in slot <b>${NN.int(S.slot)}</b>.`, r.ms); }
+    S.round = Math.floor(S.slot / C.roundSlots);
+    set(5, 'run', `Round ${NN.int(S.round)} closes at slot ${NN.int((S.round + 1) * C.roundSlots - 1)}.`);
+    const r = NET.rec(S.round), closeAt = (S.round + 1) * C.roundSlots;
+    while (SOL.slot() < closeAt) await new Promise((res) => setTimeout(res, 200));
+    await new Promise((res) => setTimeout(res, Math.min(4000, r.anchored)));
+    set(5, 'done', `Anchored in round ${NN.int(S.round)} by ${C.quorum} of ${C.witnesses.length} witnesses, leader ${r.leaderCode}. Emulated.`, r.anchored);
+    keep();
+  } catch (e) { const i = S.st.indexOf('run'); set(i < 0 ? 3 : i, 'fail', UI.esc(e.message || String(e))); act('<button class="btn btn-secondary" id="retry">Try again</button>'); $('#retry').onclick = S.tx ? () => land() : commit; }
+}
+
+/* ---------- 06 keep ---------- */
+const claimObj = () => ({ wallet: S.wallet, alg: S.alg, publicKey: S.pk, secretKey: S.sk, statement: S.statement, commitment: S.commitment, walletSignature: S.walletSig, pqSignature: S.pqSig, tx: S.tx, slot: S.slot, demo: S.demo });
+const fname = (pub) => `prior-${S.demo ? 'demo-' : ''}${S.wallet.slice(0, 6)}-${S.slot}${pub ? '-public' : ''}.json`;
+function keep() {
+  S.step = 6; set(6, 'run', 'Download the claim file. Without it you cannot reveal your key after Q-day.');
+  act('<button class="btn btn-primary btn-lg" id="go6">Download claim file</button>');
+  $('#go6').onclick = () => { UI.download(fname(false), CLAIM.file(claimObj(), true)); set(6, 'done', `Saved <span class="mono">${fname(false)}</span>. It holds your secret key: keep it offline, and keep a copy.`); act('<button class="btn btn-secondary" id="again">Download again</button>'); $('#again').onclick = () => UI.download(fname(false), CLAIM.file(claimObj(), true)); finish(); };
+}
+async function finish() {
+  $('#done').hidden = false;
+  $('#doneTitle').textContent = S.demo ? 'Demo claim.' : 'Claimed prior.';
+  $('#doneChip').lastChild.textContent = S.demo ? 'Demo' : 'Prior';
+  $('#doneLede').textContent = S.demo ? 'That is the whole flow. Connect a real wallet to put the claim on chain.' : `Your wallet is bound to an ${S.alg} key since slot ${NN.int(S.slot)}. If ed25519 ever breaks, this slot is your proof.`;
+  const cv = await UI.card({ title: S.demo ? 'Demo claim.' : 'Claimed prior.', line2: `Slot ${NN.int(S.slot)}`, line3: `${NN.short(S.wallet, 6, 6)} · ${UI.utc(S.time)}`, foot: `${S.alg} · hash-based, NIST FIPS 205`, right: UI.host() });
+  const url = cv.toDataURL('image/png'); $('#cardImg').src = url;
+  $('#dlCard').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = `prior-${S.slot}.png`; a.click(); };
+  $('#dlPublic').onclick = () => UI.download(fname(true), CLAIM.file(claimObj(), false));
+  const text = S.demo ? 'Tried PRIOR: a hash-based post-quantum key for my Solana wallet.' : `My wallet is claimed prior, slot ${S.slot}. Hash-based post-quantum key, NIST FIPS 205.`;
+  $('#shareX').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text + (location.protocol.startsWith('http') ? ' ' + location.origin : ''));
+  $('#done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function land() { act(''); try { set(4, 'run', 'Checking again.'); const t1 = performance.now(); const r = await WALLET.confirm(S.tx, t1); S.slot = r.slot; set(4, 'done', `Confirmed in slot <b>${NN.int(S.slot)}</b>.`, r.ms); S.round = Math.floor(S.slot / C.roundSlots); const x = NET.rec(S.round); set(5, 'done', `Anchored in round ${NN.int(S.round)}, leader ${x.leaderCode}. Emulated.`, x.anchored); keep(); } catch (e) { set(4, 'fail', UI.esc(e.message)); act('<button class="btn btn-secondary" id="retry">Check again</button>'); $('#retry').onclick = land; } }
+paint();
+if (QS.has('demo')) setTimeout(useDemo, 300);
+</script>
+</body>
+</html>
