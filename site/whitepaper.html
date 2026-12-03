@@ -1209,7 +1209,7 @@ window.HEX = { enc: (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0'))
 /* ---------------- SOL: the live Solana slot (public RPC, interpolated between polls) ---------------- */
 window.SOL = (() => {
   const seed = QS.get('seed');
-  let ref = { slot: seed ? 462000000 + 1000 * +seed : 311000000 + Math.floor((Date.now() - Date.UTC(2025, 0, 1)) / 400), t: Date.now() }, live = false, ms = 400, best = 0, fails = 0;
+  let ref = { slot: seed ? 477000000 + 1000 * +seed : 477040000 + Math.floor((Date.now() - Date.UTC(2026, 11, 3, 15, 56)) / 385), t: Date.now() }, live = false, ms = 385, best = 0, fails = 0;
   async function rpc(method, params = []) {
     let err;
     for (let k = 0; k < CONFIG.rpc.length; k++) {
@@ -1239,7 +1239,16 @@ window.REG = (() => {
   let all = null, loading = null, signers = {};
   try { signers = JSON.parse(localStorage.getItem('prior.signers') || '{}'); } catch (e) {}
   const save = () => { try { localStorage.setItem('prior.signers', JSON.stringify(signers)); } catch (e) {} };
-  const parse = (x) => { const m = re.exec(x.memo || ''); return { sig: x.signature, slot: x.slot, time: x.blockTime ? x.blockTime * 1000 : null, err: !!x.err, commit: m ? m[1] : null, signer: signers[x.signature] || null }; };
+  const parse = (x) => { const m = re.exec(x.memo || ''); return { sig: x.signature, slot: x.slot, time: x.blockTime ? x.blockTime * 1000 : null, err: !!x.err, commit: m ? m[1] : null, noMemo: x.memo == null, signer: signers[x.signature] || null }; };
+  /** fallback when an RPC leaves the memo field empty: read the Memo v1 instruction itself */
+  async function memoOf(e) {
+    const t = await SOL.rpc('getTransaction', [e.sig, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
+    if (!t) return;
+    const ix = t.transaction.message.instructions.find((i) => i.programId === CONFIG.memoProgram);
+    const text = ix ? (typeof ix.parsed === 'string' ? ix.parsed : '') : '';
+    const m = re.exec(text); if (m) e.commit = m[1];
+    signers[e.sig] = t.transaction.message.accountKeys[0].pubkey || t.transaction.message.accountKeys[0]; e.signer = signers[e.sig]; save();
+  }
   async function page(before, limit = 1000) {
     const opt = { limit, commitment: 'confirmed' }; if (before) opt.before = before;
     return (await SOL.rpc('getSignaturesForAddress', [CONFIG.registry, opt])).map(parse);
@@ -1250,6 +1259,8 @@ window.REG = (() => {
     loading = (async () => {
       const out = []; let before = null;
       for (let p = 0; p < 20; p++) { const b = await page(before); out.push(...b); if (b.length < 1000) break; before = b[b.length - 1].sig; }
+      const bare = out.filter((e) => !e.commit && !e.err && e.noMemo).slice(0, 40);
+      for (const e of bare) { try { await memoOf(e); } catch (err) {} }
       all = out.filter((e) => e.commit && !e.err);
       REG.junk = out.length - all.length; REG.at = Date.now();
       return all;
@@ -1352,8 +1363,8 @@ window.WALLET = (() => {
     const keys = [payer, B58.dec(CONFIG.registry), B58.dec(CONFIG.computeBudget), B58.dec(CONFIG.memoProgram)];
     const data = new TextEncoder().encode(text);
     const ix = [
-      [2, [], [2, ...le(30000, 4)]],               // SetComputeUnitLimit(30 000)
-      [2, [], [3, ...le(20000, 8)]],               // SetComputeUnitPrice(20 000 µlamports) ≈ 600 lamports
+      [2, [], [2, ...le(4000, 4)]],                // SetComputeUnitLimit(4 000); a claim uses about 935
+      [2, [], [3, ...le(100000, 8)]],              // SetComputeUnitPrice(100 000 µlamports) = 400 lamports
       [3, [1], [...data]],                         // Memo v1, registry read-only
     ];
     const msg = [1, 0, 3, ...cu16(keys.length), ...keys.flatMap((k) => [...k]), ...B58.dec(blockhash)];

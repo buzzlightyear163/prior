@@ -27,7 +27,7 @@
           <header><h2>Goes on chain</h2><span class="aside" id="memoLen">73 bytes</span></header>
           <div class="body">
             <p class="mono" id="memo" style="word-break:break-all;font-size:.75rem">prior:v1:<span class="faint">sha256 of your statement</span></p>
-            <p class="t-small faint" style="margin-top:var(--s3)">A Memo v1 instruction with the registry <span class="mono">PRiorRegistry…</span> as a read-only account. Fee about 0.0000056 SOL. Nothing else.</p>
+            <p class="t-small faint" style="margin-top:var(--s3)">A Memo v1 instruction with the registry <span class="mono">PRiorRegistry…</span> as a read-only account. Fee about 0.0000054 SOL. Nothing else.</p>
           </div>
         </section>
         <section class="panel">
@@ -154,7 +154,7 @@ async function forgeAndBind() {
     $('#memo').textContent = CLAIM.memo(S.commitment); $('#memoLen').textContent = `${CLAIM.memo(S.commitment).length} bytes`;
     S.step = 3;
     act(`<button class="btn btn-primary btn-lg" id="go3">${S.demo ? 'File it (demo)' : 'File it on Solana'}</button>`); $('#go3').onclick = commit;
-    msg(S.demo ? '' : 'Next, your wallet asks you to approve one transaction. The fee is about 0.0000056 SOL.');
+    msg(S.demo ? '' : 'Next, your wallet asks you to approve one transaction. The fee is about 0.0000054 SOL.');
   } catch (e) { const i = S.st.indexOf('run'); set(i < 0 ? 1 : i, 'fail', UI.esc(e.message || String(e))); $('#alg').disabled = false; act('<button class="btn btn-secondary" id="retry">Try again</button>'); $('#retry').onclick = forgeAndBind; }
 }
 

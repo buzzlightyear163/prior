@@ -66,7 +66,7 @@ f"""
       <div class="callout">PRIOR records who claimed a wallet first. It does not move, lock or protect funds by itself. Whether an app or Solana itself honors a claim after Q-day is their decision; PRIOR gives them the evidence.</div>
 
       <h2 id="register">Register</h2>
-      <p>Open <a class="link" href="register.html">Register</a> in a browser with Phantom, Solflare or Backpack. You approve two things in your wallet: a message to sign, which is free, and one transaction, which costs about 0.0000056 SOL. Then download the claim file.</p>
+      <p>Open <a class="link" href="register.html">Register</a> in a browser with Phantom, Solflare or Backpack. You approve two things in your wallet: a message to sign, which is free, and one transaction, which costs about 0.0000054 SOL. Then download the claim file.</p>
       <table><thead><tr><th>Step</th><th>Where it runs</th><th>Time</th></tr></thead><tbody>
       <tr><td>Forge an SLH-DSA-SHA2-128s key</td><td>Your browser</td><td>about 0.2 s</td></tr>
       <tr><td>Sign the statement with the new key</td><td>Your browser</td><td>about 1 to 2 s</td></tr>
@@ -94,7 +94,7 @@ f"""
       <tr><td>Registry, read-only</td><td><code>{REG}</code></td></tr>
       <tr><td>Memo text</td><td><code>prior:v1:</code> followed by 64 hex characters of SHA-256, 73 bytes</td></tr>
       <tr><td>Signer and fee payer</td><td>The wallet being claimed</td></tr>
-      <tr><td>Fee</td><td>5&#8239;000 lamports base, about 600 lamports priority</td></tr>
+      <tr><td>Fee</td><td>5&#8239;000 lamports base, 400 lamports priority, about 935 compute units used</td></tr>
       </tbody></table>
       <p>Memo v1 is used on purpose: the newer Memo program requires every listed account to sign, and nobody holds a key for the registry address. It is a plain address that exists only to be referenced.</p>
 
