@@ -27,8 +27,8 @@
           <header><h2>Claims, newest first</h2><span class="aside" id="claimsAside">Read from Solana mainnet</span></header>
           <div class="body scroll-x">
             <table class="table">
-              <thead><tr><th>Slot</th><th>Time</th><th>Wallet</th><th>Commitment</th><th>Round</th><th>Status</th><th class="r">Tx</th></tr></thead>
-              <tbody id="claims"><tr><td colspan="7"><div class="skel" style="height:260px"></div></td></tr></tbody>
+              <thead><tr><th>#</th><th>Slot</th><th>Time</th><th>Wallet</th><th>Commitment</th><th>Round</th><th>Status</th><th class="r">Tx</th></tr></thead>
+              <tbody id="claims"><tr><td colspan="8"><div class="skel" style="height:260px"></div></td></tr></tbody>
             </table>
           </div>
           <div id="more" style="padding:var(--s4)" hidden><button class="btn btn-secondary btn-sm" id="moreBtn">Show 50 more</button></div>
@@ -169,7 +169,7 @@ async function loadClaims(force) {
 let rt = 0; const renderClaimsThrottled = () => { if (!rt) rt = setTimeout(() => { rt = 0; renderClaims(); }, 250); };
 function firstByWallet() { const m = {}; (claims || []).forEach((e) => { if (e.signer && (!m[e.signer] || e.slot < m[e.signer].slot || (e.slot === m[e.signer].slot && e.sig < m[e.signer].sig))) m[e.signer] = e; }); return m; }
 function renderClaims() {
-  if (err) { $('#claims').innerHTML = `<tr><td colspan="7" style="white-space:normal;padding:var(--s6) var(--s4)"><b>Solana did not answer.</b> <span class="muted">The public RPC may be busy. Try Refresh in a moment.</span></td></tr>`; return; }
+  if (err) { $('#claims').innerHTML = `<tr><td colspan="8" style="white-space:normal;padding:var(--s6) var(--s4)"><b>Solana did not answer.</b> <span class="muted">The public RPC may be busy. Try Refresh in a moment.</span></td></tr>`; return; }
   if (!claims) return;
   const fb = firstByWallet(), wallets = new Set(claims.map((e) => e.signer).filter(Boolean));
   $('#fClaims').textContent = NN.int(claims.length);
@@ -178,10 +178,11 @@ function renderClaims() {
   $('#fFirst').textContent = claims.length ? NN.int(claims[claims.length - 1].slot) : '—';
   $('#junk').textContent = REG.junk ? `${NN.int(REG.junk)} other transactions touched the registry without a valid claim. They are ignored.` : '';
   $('#claimsAside').textContent = `Read ${UI.ago(REG.at)} from Solana mainnet`;
-  if (!claims.length) { $('#claims').innerHTML = `<tr><td colspan="7" style="white-space:normal;padding:var(--s7) var(--s4)"><p class="t-h3">No claims yet.</p><p class="muted" style="margin:6px 0 var(--s4)">The registry is open. The first wallet to register holds the earliest claim on chain.</p><a class="btn btn-primary btn-sm" href="register.html">Be the first</a></td></tr>`; $('#more').hidden = true; return; }
+  if (!claims.length) { $('#claims').innerHTML = `<tr><td colspan="8" style="white-space:normal;padding:var(--s7) var(--s4)"><p class="t-h3">No claims yet.</p><p class="muted" style="margin:6px 0 var(--s4)">The registry is open. The first wallet to register holds the earliest claim on chain.</p><a class="btn btn-primary btn-sm" href="register.html">Be the first</a></td></tr>`; $('#more').hidden = true; return; }
+  const gn = {}; [...claims].sort((x, y) => x.slot - y.slot || (x.sig < y.sig ? -1 : 1)).forEach((e, i) => (gn[e.sig] = i + 1));
   $('#claims').innerHTML = claims.slice(0, shown).map((e) => {
     const st = !e.signer ? '<span class="chip"><i></i>Reading</span>' : fb[e.signer] === e ? '<span class="chip" data-tone="final"><i></i>Prior</span>' : '<span class="chip"><i></i>Later</span>';
-    return `<tr data-href="#claim/${e.sig}"><td class="mono">${NN.int(e.slot)}</td><td class="mono">${e.time ? UI.utc(e.time).slice(5, 16) : '—'}</td><td class="mono">${e.signer ? `<a href="#wallet/${e.signer}">${NN.short(e.signer, 4, 4)}</a>` : '…'}</td><td class="mono">${e.commit.slice(0, 10)}…</td><td class="mono"><a href="#anchor/${ROUND(e.slot)}">${NN.int(ROUND(e.slot))}</a></td><td>${st}</td><td class="mono r"><a href="${UI.solscan(e.sig)}" target="_blank" rel="noopener">${NN.short(e.sig, 4, 4)}</a></td></tr>`;
+    return `<tr data-href="#claim/${e.sig}"><td class="mono">${NN.int(gn[e.sig])}</td><td class="mono">${NN.int(e.slot)}</td><td class="mono">${e.time ? UI.utc(e.time).slice(5, 16) : '—'}</td><td class="mono">${e.signer ? `<a href="#wallet/${e.signer}">${NN.short(e.signer, 4, 4)}</a>` : '…'}</td><td class="mono">${e.commit.slice(0, 10)}…</td><td class="mono"><a href="#anchor/${ROUND(e.slot)}">${NN.int(ROUND(e.slot))}</a></td><td>${st}</td><td class="mono r"><a href="${UI.solscan(e.sig)}" target="_blank" rel="noopener">${NN.short(e.sig, 4, 4)}</a></td></tr>`;
   }).join('');
   $('#more').hidden = claims.length <= shown;
 }
@@ -285,6 +286,7 @@ async function claimDetail(sig) {
         <li><span class="k">tx</span><span>Transaction</span><span class="mono" style="word-break:break-all">${NN.short(sig, 10, 10)}</span></li>
         <li><span class="k">by</span><span>Wallet</span><span class="mono"><a href="#wallet/${t.signer}">${NN.short(t.signer, 8, 8)}</a></span></li>
         <li><span class="k">c</span><span>Commitment</span><span class="mono" style="word-break:break-all">${e.commit}</span></li>
+        <li><span class="k">#</span><span>Genesis</span><span class="mono">${REG.genesis(sig) ? '#' + NN.int(REG.genesis(sig)) : '—'}</span></li>
         <li><span class="k">st</span><span>Status</span><span class="muted">${first ? 'The earliest claim for this wallet.' : `This wallet already claimed in slot ${NN.int(mine[0].slot)}. That one counts.`}</span></li>
       </ul><p class="t-small faint" style="margin-top:var(--s3)">The commitment is SHA-256 of the claim statement. The key itself stays with the wallet owner until they reveal it.</p></div></section>`;
   } catch (err2) { out.innerHTML = `<header class="page-head"><div class="title"><h1 class="t-h1">Claim</h1></div></header><div class="panel"><div class="body"><p><b>Solana did not answer.</b> <span class="muted">Try again in a moment.</span></p></div></div>`; }

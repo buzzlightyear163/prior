@@ -13,7 +13,7 @@ Built with the premium-tech skill (nattnät kit), heavy mode.
 | Hosting | Vercel, Framework **Other**, Root Directory **site**, no build command |
 
 ## Pages
-`index` start · `app` registry explorer (claims, anchors, wallet lookup, claim and round detail via `#hash`) · `register` the product · `verify` claim file checker + reveal · `lab` Q-day scenario, witness faults, key bench · `witnesses` · `status` · `docs` · `whitepaper` · `token` · `run` (+ `verify.mjs`, offline Node verifier)
+`index` start (hero with live claim count, why-now news band, genesis numbers, forge-a-key, $PRIOR band) · `app` registry explorer (claims, anchors, wallet lookup, claim and round detail via `#hash`) · `register` the product · `verify` claim file checker + reveal · `lab` Q-day scenario, witness faults, key bench · `witnesses` · `status` · `docs` · `whitepaper` · `token` · `run` (+ `verify.mjs`, offline Node verifier)
 
 ## What is real
 - SLH-DSA keygen, signing and verifying in the browser (`site/pq.js`, @noble/post-quantum, in a Web Worker).
@@ -30,6 +30,7 @@ Built with the premium-tech skill (nattnät kit), heavy mode.
 - `x`: the project's X link.
 - `domain`: e.g. `prior.fun`, used on the share card.
 - `feeSplit` and `burns` on the token page.
+- `claimFee.to`: the buyback wallet. Empty = no claim fee. Set it and every claim also sends `claimFee.sol` (0.002) SOL there; the site, docs and token page switch their text by themselves. Set `claimFee.fromSlot` to the slot you turned it on.
 
 ## Build
 ```

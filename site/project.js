@@ -9,6 +9,8 @@ window.CONFIG = {
   supply: 1000000000,
   feeSplit: [['Witness servers and RPC', 50], ['Buyback and burn of $PRIOR', 50]],
   burns: [],                                // [{ sig: '…', amount: 1234567, time: '2026-12-10T12:00:00Z' }]
+  claimFee: { sol: 0.002, to: '', fromSlot: 0 },  // fee per claim to the buyback wallet; empty `to` = off (no fee is charged)
+  systemProgram: '11111111111111111111111111111111',
   rpc: ['https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'],
   registry: 'PRiorRegistry111111111111111111111111111111',
   memoProgram: 'Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo',
@@ -126,7 +128,9 @@ window.REG = (() => {
     return list.filter((e) => e.signer === addr).sort((a, b) => a.slot - b.slot);
   }
   const find = async (commit) => (await load()).filter((e) => e.commit === commit).sort((a, b) => a.slot - b.slot);
-  return { load, page, tx, fill, byWallet, find, list: () => all, junk: 0, at: 0 };
+  /** genesis number: place in line, oldest valid claim = #1 (slot, then signature) */
+  const genesis = (sig) => { if (!all) return null; const asc = [...all].sort((a, b) => a.slot - b.slot || (a.sig < b.sig ? -1 : 1)); const i = asc.findIndex((e) => e.sig === sig); return i < 0 ? null : i + 1; };
+  return { load, page, tx, fill, byWallet, find, genesis, list: () => all, junk: 0, at: 0 };
 })();
 
 /* ---------------- CLAIM: statement, commitment, file ---------------- */
@@ -195,18 +199,22 @@ window.WALLET = (() => {
   }
   const cu16 = (n) => { const o = []; for (;;) { let b = n & 0x7f; n >>= 7; if (!n) { o.push(b); return o; } o.push(b | 0x80); } };
   const le = (n, bytes) => { const o = []; let v = BigInt(n); for (let i = 0; i < bytes; i++) { o.push(Number(v & 255n)); v >>= 8n; } return o; };
-  /** legacy transaction: compute budget (limit + small priority price) + Memo v1 with the registry as a read-only account */
-  function memoTx(payer, blockhash, text) {
-    const keys = [payer, B58.dec(CONFIG.registry), B58.dec(CONFIG.computeBudget), B58.dec(CONFIG.memoProgram)];
+  /** legacy transaction: compute budget (limit + small priority price), optional claim fee to the buyback wallet,
+      and Memo v1 with the registry as a read-only account */
+  function memoTx(payer, blockhash, text, feeTo = UI.feeOn() ? CONFIG.claimFee.to : '', feeLamports = Math.round(CONFIG.claimFee.sol * 1e9)) {
+    const fee = !!feeTo;
+    const keys = [payer, ...(fee ? [B58.dec(feeTo)] : []), B58.dec(CONFIG.registry), B58.dec(CONFIG.computeBudget), B58.dec(CONFIG.memoProgram), ...(fee ? [B58.dec(CONFIG.systemProgram)] : [])];
+    const o = fee ? 1 : 0, REGI = 1 + o, CB = 2 + o, MEMO = 3 + o, SYS = 4 + o;
     const data = new TextEncoder().encode(text);
     const ix = [
-      [2, [], [2, ...le(4000, 4)]],                // SetComputeUnitLimit(4 000); a claim uses about 935
-      [2, [], [3, ...le(100000, 8)]],              // SetComputeUnitPrice(100 000 µlamports) = 400 lamports
-      [3, [1], [...data]],                         // Memo v1, registry read-only
+      [CB, [], [2, ...le(fee ? 4500 : 4000, 4)]],  // SetComputeUnitLimit; a claim uses about 935, the transfer about 150
+      [CB, [], [3, ...le(100000, 8)]],              // SetComputeUnitPrice(100 000 µlamports) ≈ 400 lamports
+      ...(fee ? [[SYS, [0, 1], [2, 0, 0, 0, ...le(feeLamports, 8)]]] : []),  // System transfer: claim fee to the buyback wallet
+      [MEMO, [REGI], [...data]],                    // Memo v1, registry read-only
     ];
-    const msg = [1, 0, 3, ...cu16(keys.length), ...keys.flatMap((k) => [...k]), ...B58.dec(blockhash)];
+    const msg = [1, 0, fee ? 4 : 3, ...cu16(keys.length), ...keys.flatMap((k) => [...k]), ...B58.dec(blockhash)];
     msg.push(...cu16(ix.length));
-    for (const [p, a, d] of ix) msg.push(p, ...cu16(a.length), ...a, ...cu16(d.length), ...d);
+    for (const [pi, a, d] of ix) msg.push(pi, ...cu16(a.length), ...a, ...cu16(d.length), ...d);
     return new Uint8Array([...cu16(1), ...new Array(64).fill(0), ...msg]);
   }
   async function sendMemo(text) {
@@ -312,6 +320,10 @@ window.NET = (() => {
 
 /* ---------------- shared page bits ---------------- */
 window.UI = {
+  feeOn: () => !!(CONFIG.claimFee && CONFIG.claimFee.to && B58.ok(CONFIG.claimFee.to) && CONFIG.claimFee.sol > 0),
+  /** what a claim costs, in words */
+  cost(short) { const net = 0.0000054; if (!UI.feeOn()) return 'about 0.0000054 SOL'; const f = CONFIG.claimFee.sol; return short ? `about ${NN.num(f + net, 4)} SOL` : `${f} SOL to the buyback plus about 0.0000054 SOL network fee`; },
+  buy: () => (CONFIG.ca ? `https://pump.fun/coin/${CONFIG.ca}` : ''),
   ago(ms) { const s = Math.max(0, (Date.now() - ms) / 1000); return s < 60 ? `${Math.floor(s)} s ago` : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`; },
   utc: (ms) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19) + ' UTC',
   esc: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]),
@@ -323,8 +335,20 @@ window.UI = {
   download(name, text, type = 'application/json') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); },
 };
 /** wire a page: engine, live box, CA chip, X links */
+/** fill fee-dependent text anywhere: [data-cost], [data-cost-short], [data-fee-to], [data-fee-sol]; show [data-fee-on], hide [data-fee-off] when a claim fee is set */
+UI.fees = function () {
+  const on = UI.feeOn(), q = (s) => document.querySelectorAll(s);
+  q('[data-cost]').forEach((e) => (e.textContent = UI.cost()));
+  q('[data-cost-short]').forEach((e) => (e.textContent = UI.cost(true)));
+  q('[data-fee-sol]').forEach((e) => (e.textContent = String(CONFIG.claimFee.sol)));
+  q('[data-fee-to]').forEach((e) => { e.textContent = on ? NN.short(CONFIG.claimFee.to, 6, 6) : ''; if (e.tagName === 'A' && on) e.href = UI.account(CONFIG.claimFee.to); });
+  q('[data-fee-on]').forEach((e) => (e.hidden = !on));
+  q('[data-fee-off]').forEach((e) => (e.hidden = on));
+  q('[data-buy]').forEach((e) => { if (UI.buy()) { e.href = UI.buy(); e.hidden = false; } else e.hidden = true; });
+  q('[data-nobuy]').forEach((e) => (e.hidden = !!UI.buy()));
+};
 UI.boot = function () {
-  NN.boot(); UI.live(); UI.ca();
+  NN.boot(); UI.live(); UI.ca(); UI.fees();
   if (CONFIG.x && CONFIG.x !== 'https://x.com/') document.querySelectorAll('.x-link').forEach((a) => (a.href = CONFIG.x));
 };
 

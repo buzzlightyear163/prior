@@ -47,6 +47,8 @@ const MARK_SVG = { orbit: '<svg width="1em" height="1em" viewBox="0 0 28 28" fil
 if (C.markPaths) C.markSvg = `<svg width="1em" height="1em" viewBox="0 0 28 28" fill="currentColor">${C.markPaths.map(([d, a]) => `<path d="${d}" opacity="${a}"/>`).join('')}</svg>`;
 document.querySelectorAll('.markSvg').forEach((e) => (e.innerHTML = C.markSvg || MARK_SVG[C.mark] || `<b style="font-size:1.1em">${C.letter || C.name[0]}</b>`));
 if (C.nameStyle) document.querySelectorAll('.name').forEach((e) => (e.style.cssText = C.nameStyle));
+/* long headlines: shrink titles so each line stays on one line (cfg.titleScale, e.g. .72) */
+if (C.titleScale) { [['#banner h1', 84], ['#og h1', 92], ['#launch h1', 150]].forEach(([sel, px]) => { const e = document.querySelector(sel); if (e) { e.style.fontSize = Math.round(px * C.titleScale) + 'px'; e.style.whiteSpace = 'nowrap'; } }); }
 document.querySelectorAll('.name').forEach((e) => (e.textContent = C.name));
 const $ = (s) => document.querySelector(s);
 $('#bTitle').innerHTML = `${C.line1}<br>${C.line2}`; $('#bSub').textContent = C.sub;

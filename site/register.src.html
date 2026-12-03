@@ -27,7 +27,8 @@
           <header><h2>Goes on chain</h2><span class="aside" id="memoLen">73 bytes</span></header>
           <div class="body">
             <p class="mono" id="memo" style="word-break:break-all;font-size:.75rem">prior:v1:<span class="faint">sha256 of your statement</span></p>
-            <p class="t-small faint" style="margin-top:var(--s3)">A Memo v1 instruction with the registry <span class="mono">PRiorRegistry…</span> as a read-only account. Fee about 0.0000054 SOL. Nothing else.</p>
+            <p class="t-small faint" style="margin-top:var(--s3)" data-fee-off>A Memo v1 instruction with the registry <span class="mono">PRiorRegistry…</span> as a read-only account. Fee about 0.0000054 SOL. Nothing else.</p>
+            <p class="t-small faint" style="margin-top:var(--s3)" data-fee-on hidden>A Memo v1 instruction with the registry <span class="mono">PRiorRegistry…</span> as a read-only account, and <span data-fee-sol></span> SOL to the buyback wallet <a class="link mono" data-fee-to target="_blank" rel="noopener"></a>, which buys and burns $PRIOR. Network fee about 0.0000054 SOL.</p>
           </div>
         </section>
         <section class="panel">
@@ -154,7 +155,7 @@ async function forgeAndBind() {
     $('#memo').textContent = CLAIM.memo(S.commitment); $('#memoLen').textContent = `${CLAIM.memo(S.commitment).length} bytes`;
     S.step = 3;
     act(`<button class="btn btn-primary btn-lg" id="go3">${S.demo ? 'File it (demo)' : 'File it on Solana'}</button>`); $('#go3').onclick = commit;
-    msg(S.demo ? '' : 'Next, your wallet asks you to approve one transaction. The fee is about 0.0000054 SOL.');
+    msg(S.demo ? '' : `Next, your wallet asks you to approve one transaction. It costs ${UI.cost()}.`);
   } catch (e) { const i = S.st.indexOf('run'); set(i < 0 ? 1 : i, 'fail', UI.esc(e.message || String(e))); $('#alg').disabled = false; act('<button class="btn btn-secondary" id="retry">Try again</button>'); $('#retry').onclick = forgeAndBind; }
 }
 
@@ -169,7 +170,7 @@ async function commit() {
     set(4, 'run', 'Waiting for Solana to confirm.');
     const t1 = performance.now();
     if (S.demo) { await new Promise((r) => setTimeout(r, 900 + 500 * Math.random())); S.slot = SOL.slot() + 1; set(4, 'done', `Demo slot ${NN.int(S.slot)}. A real claim lands in about the same time.`, performance.now() - t1); }
-    else { const r = await WALLET.confirm(S.tx, t1); S.slot = r.slot; set(4, 'done', `Confirmed in slot <b>${NN.int(S.slot)}</b>.`, r.ms); }
+    else { const r = await WALLET.confirm(S.tx, t1); S.slot = r.slot; set(4, 'done', `Confirmed in slot <b>${NN.int(S.slot)}</b>.`, r.ms); genesis(); }
     S.round = Math.floor(S.slot / C.roundSlots);
     set(5, 'run', `Round ${NN.int(S.round)} closes at slot ${NN.int((S.round + 1) * C.roundSlots - 1)}.`);
     const r = NET.rec(S.round), closeAt = (S.round + 1) * C.roundSlots;
@@ -180,6 +181,14 @@ async function commit() {
   } catch (e) { const i = S.st.indexOf('run'); set(i < 0 ? 3 : i, 'fail', UI.esc(e.message || String(e))); act('<button class="btn btn-secondary" id="retry">Try again</button>'); $('#retry').onclick = S.tx ? () => land() : commit; }
 }
 
+/* genesis number: the claim's place in line, read back from the registry */
+async function genesis() {
+  for (let k = 0; k < 5 && !S.genesis; k++) {
+    try { await REG.load(true); S.genesis = REG.genesis(S.tx); } catch (e) {}
+    if (S.genesis) { set(4, 'done', `Confirmed in slot <b>${NN.int(S.slot)}</b>. You are <b>Genesis #${NN.int(S.genesis)}</b>.`); if (!$('#done').hidden) finish(true); return; }
+    await new Promise((r) => setTimeout(r, 2500));
+  }
+}
 /* ---------- 06 keep ---------- */
 const claimObj = () => ({ wallet: S.wallet, alg: S.alg, publicKey: S.pk, secretKey: S.sk, statement: S.statement, commitment: S.commitment, walletSignature: S.walletSig, pqSignature: S.pqSig, tx: S.tx, slot: S.slot, demo: S.demo });
 const fname = (pub) => `prior-${S.demo ? 'demo-' : ''}${S.wallet.slice(0, 6)}-${S.slot}${pub ? '-public' : ''}.json`;
@@ -188,18 +197,19 @@ function keep() {
   act('<button class="btn btn-primary btn-lg" id="go6">Download claim file</button>');
   $('#go6').onclick = () => { UI.download(fname(false), CLAIM.file(claimObj(), true)); set(6, 'done', `Saved <span class="mono">${fname(false)}</span>. It holds your secret key: keep it offline, and keep a copy.`); act('<button class="btn btn-secondary" id="again">Download again</button>'); $('#again').onclick = () => UI.download(fname(false), CLAIM.file(claimObj(), true)); finish(); };
 }
-async function finish() {
+async function finish(again) {
   $('#done').hidden = false;
   $('#doneTitle').textContent = S.demo ? 'Demo claim.' : 'Claimed prior.';
   $('#doneChip').lastChild.textContent = S.demo ? 'Demo' : 'Prior';
   $('#doneLede').textContent = S.demo ? 'That is the whole flow. Connect a real wallet to put the claim on chain.' : `Your wallet is bound to an ${S.alg} key since slot ${NN.int(S.slot)}. If ed25519 ever breaks, this slot is your proof.`;
-  const cv = await UI.card({ title: S.demo ? 'Demo claim.' : 'Claimed prior.', line2: `Slot ${NN.int(S.slot)}`, line3: `${NN.short(S.wallet, 6, 6)} · ${UI.utc(S.time)}`, foot: `${S.alg} · hash-based, NIST FIPS 205`, right: UI.host() });
+  if (S.genesis) $('#doneTitle').textContent = `Genesis #${NN.int(S.genesis)}.`;
+  const cv = await UI.card({ title: S.demo ? 'Demo claim.' : S.genesis ? `Genesis #${NN.int(S.genesis)}` : 'Claimed prior.', line2: S.genesis ? `Claimed prior · slot ${NN.int(S.slot)}` : `Slot ${NN.int(S.slot)}`, line3: `${NN.short(S.wallet, 6, 6)} · ${UI.utc(S.time)}`, foot: `${S.alg} · hash-based, NIST FIPS 205`, right: UI.host() });
   const url = cv.toDataURL('image/png'); $('#cardImg').src = url;
   $('#dlCard').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = `prior-${S.slot}.png`; a.click(); };
   $('#dlPublic').onclick = () => UI.download(fname(true), CLAIM.file(claimObj(), false));
-  const text = S.demo ? 'Tried PRIOR: a hash-based post-quantum key for my Solana wallet.' : `My wallet is claimed prior, slot ${S.slot}. Hash-based post-quantum key, NIST FIPS 205.`;
+  const text = S.demo ? 'Tried PRIOR: a hash-based post-quantum key for my Solana wallet.' : S.genesis ? `Genesis #${S.genesis} on PRIOR. My Solana wallet is claimed with a hash-based post-quantum key before Q-day, slot ${S.slot}.` : `My wallet is claimed prior, slot ${S.slot}. Hash-based post-quantum key, NIST FIPS 205.`;
   $('#shareX').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text + (location.protocol.startsWith('http') ? ' ' + location.origin : ''));
-  $('#done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!again) $('#done').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 async function land() { act(''); try { set(4, 'run', 'Checking again.'); const t1 = performance.now(); const r = await WALLET.confirm(S.tx, t1); S.slot = r.slot; set(4, 'done', `Confirmed in slot <b>${NN.int(S.slot)}</b>.`, r.ms); S.round = Math.floor(S.slot / C.roundSlots); const x = NET.rec(S.round); set(5, 'done', `Anchored in round ${NN.int(S.round)}, leader ${x.leaderCode}. Emulated.`, x.anchored); keep(); } catch (e) { set(4, 'fail', UI.esc(e.message)); act('<button class="btn btn-secondary" id="retry">Check again</button>'); $('#retry').onclick = land; } }
 paint();

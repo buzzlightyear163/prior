@@ -419,6 +419,27 @@ html[data-arrive=run] [data-arrive=nav]{animation-delay:.4s}
 .doc>*{min-width:0}
 .flowbody{display:flex;flex-direction:column}
 @media (max-width:620px){.flowbody #act{order:-1;margin:0 0 var(--s4)!important}.flowbody #msg{order:-1;margin:0 0 var(--s3)!important;min-height:0!important}}
+
+/* PRIOR front page: live pill, news row, genesis, forge */
+.hero-pill{height:30px;padding:0 14px;margin-bottom:var(--s5);font-size:.8125rem;color:var(--ink);background:color-mix(in srgb,var(--surface-2) 70%,transparent);backdrop-filter:blur(10px)}
+.hero-pill b{font-family:var(--f-mono);font-weight:600}
+.news{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s5);margin-top:var(--s7)}
+.news a{display:flex;flex-direction:column;gap:8px;padding-top:var(--s4);border-top:1px solid var(--line-2);transition:border-color .25s}
+.news a:hover{border-color:var(--ink)}
+.news .d{font-family:var(--f-mono);font-size:.75rem}
+.news .src{font-size:.75rem;color:var(--faint)}
+.news p{font-size:1rem;line-height:1.5;color:var(--ink)}
+.news .more{font-size:.8125rem;color:var(--muted);margin-top:auto}
+.positioning{margin-top:var(--s7);padding-top:var(--s5);border-top:1px solid var(--line);font-size:clamp(1.15rem,1rem + .5vw,1.5rem);font-weight:600;letter-spacing:-.02em;line-height:1.35;max-width:46ch}
+.positioning a{border-bottom:1px solid var(--line-2)}
+.genesis-n{margin:var(--s2) 0 0;font-family:var(--f-mono);font-size:clamp(4.5rem,2rem + 10vw,11rem);font-weight:500;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
+.forge .figrow{margin:var(--s5) 0}
+.forge .stmt{max-height:170px;overflow:hidden;font-size:.72rem;color:var(--muted)}
+@media (max-width:900px){.news{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.news{grid-template-columns:1fr}.readings{flex-wrap:wrap;gap:var(--s5)}}
+[hidden]{display:none!important}
+.readings.big{margin-top:var(--s5)}
+.readings.big dd{font-size:clamp(2.6rem,1.6rem + 3vw,4.5rem)}
 </style>
 </head>
 <body>
@@ -466,7 +487,7 @@ html[data-arrive=run] [data-arrive=nav]{animation-delay:.4s}
       <div class="callout">PRIOR records who claimed a wallet first. It does not move, lock or protect funds by itself. Whether an app or Solana itself honors a claim after Q-day is their decision; PRIOR gives them the evidence.</div>
 
       <h2 id="register">Register</h2>
-      <p>Open <a class="link" href="register.html">Register</a> in a browser with Phantom, Solflare or Backpack. You approve two things in your wallet: a message to sign, which is free, and one transaction, which costs about 0.0000054 SOL. Then download the claim file.</p>
+      <p>Open <a class="link" href="register.html">Register</a> in a browser with Phantom, Solflare or Backpack. You approve two things in your wallet: a message to sign, which is free, and one transaction, which costs <span data-cost>about 0.0000054 SOL</span>. Then download the claim file.</p>
       <table><thead><tr><th>Step</th><th>Where it runs</th><th>Time</th></tr></thead><tbody>
       <tr><td>Forge an SLH-DSA-SHA2-128s key</td><td>Your browser</td><td>about 0.2 s</td></tr>
       <tr><td>Sign the statement with the new key</td><td>Your browser</td><td>1 to 3 s</td></tr>
@@ -492,13 +513,14 @@ time: 2026-12-03T16:12:41.204Z
 I bind this wallet to this post-quantum key.</pre></div>
 
       <h2 id="format">The on-chain format</h2>
-      <p>A claim is one legacy transaction signed by the wallet. It carries two compute budget instructions and one Memo v1 instruction. The registry account is listed in the Memo instruction as read-only, so every claim shows up when you ask Solana for the registry's transactions.</p>
+      <p>A claim is one legacy transaction signed by the wallet. It carries two compute budget instructions<span data-fee-on hidden>, one transfer of the claim fee</span> and one Memo v1 instruction. The registry account is listed in the Memo instruction as read-only, so every claim shows up when you ask Solana for the registry's transactions.</p>
       <table><thead><tr><th>Part</th><th>Value</th></tr></thead><tbody>
       <tr><td>Memo program</td><td><code>Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo</code></td></tr>
       <tr><td>Registry, read-only</td><td><code><span data-registry>PRiorRegistry111111111111111111111111111111</span></code></td></tr>
       <tr><td>Memo text</td><td><code>prior:v1:</code> followed by 64 hex characters of SHA-256, 73 bytes</td></tr>
       <tr><td>Signer and fee payer</td><td>The wallet being claimed</td></tr>
       <tr><td>Fee</td><td>5&#8239;000 lamports base, 400 lamports priority, about 935 compute units used</td></tr>
+      <tr data-fee-on hidden><td>Claim fee</td><td>A System transfer of <span data-fee-sol></span> SOL to the buyback wallet <code data-fee-to></code>, which buys and burns $PRIOR</td></tr>
       </tbody></table>
       <p>Memo v1 is used on purpose: the newer Memo program requires every listed account to sign, and nobody holds a key for the registry address. It is a plain address that exists only to be referenced.</p>
 
@@ -532,7 +554,7 @@ time: 2031-05-01T09:00:00.000Z</pre></div>
       <h3>Can I claim more than one wallet?</h3>
       <p>Yes. One claim per wallet, each with its own key and file.</p>
       <h3>Do I need $PRIOR to register?</h3>
-      <p>No. Registering costs only the Solana fee. See <a class="link" href="token.html">Token</a>.</p>
+      <p>No. Registering costs <span data-cost>about 0.0000054 SOL</span>, paid in SOL. See <a class="link" href="token.html">Token</a>.</p>
 
     </article>
     <nav class="toc" aria-label="On this page"></nav>
@@ -1191,6 +1213,8 @@ window.CONFIG = {
   supply: 1000000000,
   feeSplit: [['Witness servers and RPC', 50], ['Buyback and burn of $PRIOR', 50]],
   burns: [],                                // [{ sig: '…', amount: 1234567, time: '2026-12-10T12:00:00Z' }]
+  claimFee: { sol: 0.002, to: '', fromSlot: 0 },  // fee per claim to the buyback wallet; empty `to` = off (no fee is charged)
+  systemProgram: '11111111111111111111111111111111',
   rpc: ['https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'],
   registry: 'PRiorRegistry111111111111111111111111111111',
   memoProgram: 'Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo',
@@ -1308,7 +1332,9 @@ window.REG = (() => {
     return list.filter((e) => e.signer === addr).sort((a, b) => a.slot - b.slot);
   }
   const find = async (commit) => (await load()).filter((e) => e.commit === commit).sort((a, b) => a.slot - b.slot);
-  return { load, page, tx, fill, byWallet, find, list: () => all, junk: 0, at: 0 };
+  /** genesis number: place in line, oldest valid claim = #1 (slot, then signature) */
+  const genesis = (sig) => { if (!all) return null; const asc = [...all].sort((a, b) => a.slot - b.slot || (a.sig < b.sig ? -1 : 1)); const i = asc.findIndex((e) => e.sig === sig); return i < 0 ? null : i + 1; };
+  return { load, page, tx, fill, byWallet, find, genesis, list: () => all, junk: 0, at: 0 };
 })();
 
 /* ---------------- CLAIM: statement, commitment, file ---------------- */
@@ -1377,18 +1403,22 @@ window.WALLET = (() => {
   }
   const cu16 = (n) => { const o = []; for (;;) { let b = n & 0x7f; n >>= 7; if (!n) { o.push(b); return o; } o.push(b | 0x80); } };
   const le = (n, bytes) => { const o = []; let v = BigInt(n); for (let i = 0; i < bytes; i++) { o.push(Number(v & 255n)); v >>= 8n; } return o; };
-  /** legacy transaction: compute budget (limit + small priority price) + Memo v1 with the registry as a read-only account */
-  function memoTx(payer, blockhash, text) {
-    const keys = [payer, B58.dec(CONFIG.registry), B58.dec(CONFIG.computeBudget), B58.dec(CONFIG.memoProgram)];
+  /** legacy transaction: compute budget (limit + small priority price), optional claim fee to the buyback wallet,
+      and Memo v1 with the registry as a read-only account */
+  function memoTx(payer, blockhash, text, feeTo = UI.feeOn() ? CONFIG.claimFee.to : '', feeLamports = Math.round(CONFIG.claimFee.sol * 1e9)) {
+    const fee = !!feeTo;
+    const keys = [payer, ...(fee ? [B58.dec(feeTo)] : []), B58.dec(CONFIG.registry), B58.dec(CONFIG.computeBudget), B58.dec(CONFIG.memoProgram), ...(fee ? [B58.dec(CONFIG.systemProgram)] : [])];
+    const o = fee ? 1 : 0, REGI = 1 + o, CB = 2 + o, MEMO = 3 + o, SYS = 4 + o;
     const data = new TextEncoder().encode(text);
     const ix = [
-      [2, [], [2, ...le(4000, 4)]],                // SetComputeUnitLimit(4 000); a claim uses about 935
-      [2, [], [3, ...le(100000, 8)]],              // SetComputeUnitPrice(100 000 µlamports) = 400 lamports
-      [3, [1], [...data]],                         // Memo v1, registry read-only
+      [CB, [], [2, ...le(fee ? 4500 : 4000, 4)]],  // SetComputeUnitLimit; a claim uses about 935, the transfer about 150
+      [CB, [], [3, ...le(100000, 8)]],              // SetComputeUnitPrice(100 000 µlamports) ≈ 400 lamports
+      ...(fee ? [[SYS, [0, 1], [2, 0, 0, 0, ...le(feeLamports, 8)]]] : []),  // System transfer: claim fee to the buyback wallet
+      [MEMO, [REGI], [...data]],                    // Memo v1, registry read-only
     ];
-    const msg = [1, 0, 3, ...cu16(keys.length), ...keys.flatMap((k) => [...k]), ...B58.dec(blockhash)];
+    const msg = [1, 0, fee ? 4 : 3, ...cu16(keys.length), ...keys.flatMap((k) => [...k]), ...B58.dec(blockhash)];
     msg.push(...cu16(ix.length));
-    for (const [p, a, d] of ix) msg.push(p, ...cu16(a.length), ...a, ...cu16(d.length), ...d);
+    for (const [pi, a, d] of ix) msg.push(pi, ...cu16(a.length), ...a, ...cu16(d.length), ...d);
     return new Uint8Array([...cu16(1), ...new Array(64).fill(0), ...msg]);
   }
   async function sendMemo(text) {
@@ -1494,6 +1524,10 @@ window.NET = (() => {
 
 /* ---------------- shared page bits ---------------- */
 window.UI = {
+  feeOn: () => !!(CONFIG.claimFee && CONFIG.claimFee.to && B58.ok(CONFIG.claimFee.to) && CONFIG.claimFee.sol > 0),
+  /** what a claim costs, in words */
+  cost(short) { const net = 0.0000054; if (!UI.feeOn()) return 'about 0.0000054 SOL'; const f = CONFIG.claimFee.sol; return short ? `about ${NN.num(f + net, 4)} SOL` : `${f} SOL to the buyback plus about 0.0000054 SOL network fee`; },
+  buy: () => (CONFIG.ca ? `https://pump.fun/coin/${CONFIG.ca}` : ''),
   ago(ms) { const s = Math.max(0, (Date.now() - ms) / 1000); return s < 60 ? `${Math.floor(s)} s ago` : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`; },
   utc: (ms) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19) + ' UTC',
   esc: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]),
@@ -1505,8 +1539,20 @@ window.UI = {
   download(name, text, type = 'application/json') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); },
 };
 /** wire a page: engine, live box, CA chip, X links */
+/** fill fee-dependent text anywhere: [data-cost], [data-cost-short], [data-fee-to], [data-fee-sol]; show [data-fee-on], hide [data-fee-off] when a claim fee is set */
+UI.fees = function () {
+  const on = UI.feeOn(), q = (s) => document.querySelectorAll(s);
+  q('[data-cost]').forEach((e) => (e.textContent = UI.cost()));
+  q('[data-cost-short]').forEach((e) => (e.textContent = UI.cost(true)));
+  q('[data-fee-sol]').forEach((e) => (e.textContent = String(CONFIG.claimFee.sol)));
+  q('[data-fee-to]').forEach((e) => { e.textContent = on ? NN.short(CONFIG.claimFee.to, 6, 6) : ''; if (e.tagName === 'A' && on) e.href = UI.account(CONFIG.claimFee.to); });
+  q('[data-fee-on]').forEach((e) => (e.hidden = !on));
+  q('[data-fee-off]').forEach((e) => (e.hidden = on));
+  q('[data-buy]').forEach((e) => { if (UI.buy()) { e.href = UI.buy(); e.hidden = false; } else e.hidden = true; });
+  q('[data-nobuy]').forEach((e) => (e.hidden = !!UI.buy()));
+};
 UI.boot = function () {
-  NN.boot(); UI.live(); UI.ca();
+  NN.boot(); UI.live(); UI.ca(); UI.fees();
   if (CONFIG.x && CONFIG.x !== 'https://x.com/') document.querySelectorAll('.x-link').forEach((a) => (a.href = CONFIG.x));
 };
 

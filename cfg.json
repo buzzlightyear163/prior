@@ -19,8 +19,8 @@
  "markShift": 0.0,
  "markGain": 1.0,
  "nameStyle": "font-weight:800;letter-spacing:.02em",
- "line1": "Your claim",
- "line2": "came first.",
+ "line1": "Quantum breaks wallets.",
+ "line2": "Claim yours first.",
  "tagline": "Ownership that outlives the curve.",
  "sub": "A hash-based post-quantum key for every Solana wallet.",
  "domain": "",
@@ -42,5 +42,6 @@
   ]
  ],
  "pfpBg": 0.11,
- "pfpHalo": 0.08
+ "pfpHalo": 0.08,
+ "titleScale": 0.78
 }

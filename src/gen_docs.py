@@ -66,7 +66,7 @@ f"""
       <div class="callout">PRIOR records who claimed a wallet first. It does not move, lock or protect funds by itself. Whether an app or Solana itself honors a claim after Q-day is their decision; PRIOR gives them the evidence.</div>
 
       <h2 id="register">Register</h2>
-      <p>Open <a class="link" href="register.html">Register</a> in a browser with Phantom, Solflare or Backpack. You approve two things in your wallet: a message to sign, which is free, and one transaction, which costs about 0.0000054 SOL. Then download the claim file.</p>
+      <p>Open <a class="link" href="register.html">Register</a> in a browser with Phantom, Solflare or Backpack. You approve two things in your wallet: a message to sign, which is free, and one transaction, which costs <span data-cost>about 0.0000054 SOL</span>. Then download the claim file.</p>
       <table><thead><tr><th>Step</th><th>Where it runs</th><th>Time</th></tr></thead><tbody>
       <tr><td>Forge an SLH-DSA-SHA2-128s key</td><td>Your browser</td><td>about 0.2 s</td></tr>
       <tr><td>Sign the statement with the new key</td><td>Your browser</td><td>1 to 3 s</td></tr>
@@ -88,13 +88,14 @@ f"""
       {code("statement", "PRIOR claim v1\nwallet: 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU\nkey: SLH-DSA-SHA2-128s 4f1c…(64 hex)\ntime: 2026-12-03T16:12:41.204Z\nI bind this wallet to this post-quantum key.")}
 
       <h2 id="format">The on-chain format</h2>
-      <p>A claim is one legacy transaction signed by the wallet. It carries two compute budget instructions and one Memo v1 instruction. The registry account is listed in the Memo instruction as read-only, so every claim shows up when you ask Solana for the registry's transactions.</p>
+      <p>A claim is one legacy transaction signed by the wallet. It carries two compute budget instructions<span data-fee-on hidden>, one transfer of the claim fee</span> and one Memo v1 instruction. The registry account is listed in the Memo instruction as read-only, so every claim shows up when you ask Solana for the registry's transactions.</p>
       <table><thead><tr><th>Part</th><th>Value</th></tr></thead><tbody>
       <tr><td>Memo program</td><td><code>Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo</code></td></tr>
       <tr><td>Registry, read-only</td><td><code>{REG}</code></td></tr>
       <tr><td>Memo text</td><td><code>prior:v1:</code> followed by 64 hex characters of SHA-256, 73 bytes</td></tr>
       <tr><td>Signer and fee payer</td><td>The wallet being claimed</td></tr>
       <tr><td>Fee</td><td>5&#8239;000 lamports base, 400 lamports priority, about 935 compute units used</td></tr>
+      <tr data-fee-on hidden><td>Claim fee</td><td>A System transfer of <span data-fee-sol></span> SOL to the buyback wallet <code data-fee-to></code>, which buys and burns $PRIOR</td></tr>
       </tbody></table>
       <p>Memo v1 is used on purpose: the newer Memo program requires every listed account to sign, and nobody holds a key for the registry address. It is a plain address that exists only to be referenced.</p>
 
@@ -125,7 +126,7 @@ f"""
       <h3>Can I claim more than one wallet?</h3>
       <p>Yes. One claim per wallet, each with its own key and file.</p>
       <h3>Do I need $PRIOR to register?</h3>
-      <p>No. Registering costs only the Solana fee. See <a class="link" href="token.html">Token</a>.</p>
+      <p>No. Registering costs <span data-cost>about 0.0000054 SOL</span>, paid in SOL. See <a class="link" href="token.html">Token</a>.</p>
 """)
 
 # ---------------- WHITEPAPER ----------------
@@ -201,12 +202,13 @@ $('#meas').innerHTML = [
 """)
 
 # ---------------- TOKEN ----------------
-page("token", "Token · PRIOR | $PRIOR funds the PRIOR registry. Registering is free apart from the Solana fee.",
+page("token", "Token · PRIOR | $PRIOR funds the PRIOR registry. Claims feed the buyback and burn.",
 "Token", "$PRIOR",
-"Registering costs only the Solana fee. $PRIOR funds the registry around it: the witness servers, the RPC that reads the chain, and a public buyback and burn.",
+"$PRIOR funds the registry around it: the witness servers, the RPC that reads the chain, and a public buyback and burn. Every burn is listed with its transaction.",
 """
       <h2 id="role">What it does</h2>
       <p>$PRIOR is the token of the PRIOR network. No claim depends on holding it, and holding it gives no claim on any wallet. Creator fees from trading are split as below, and every burn is listed on this page with its transaction.</p>
+      <p data-fee-on hidden>Every claim also sends <span data-fee-sol></span> SOL to the buyback wallet <a class="link mono" data-fee-to target="_blank" rel="noopener"></a>. The buyback buys $PRIOR and burns it, so more wallets claimed means more $PRIOR burned.</p>
       <table><thead><tr><th>Creator fees go to</th><th>Share</th></tr></thead><tbody id="split"></tbody></table>
 
       <h2 id="facts">Facts</h2>
@@ -224,7 +226,7 @@ page("token", "Token · PRIOR | $PRIOR funds the PRIOR registry. Registering is 
       <table><thead><tr><th>Time</th><th>Burned</th><th>Transaction</th></tr></thead><tbody id="burnRows"></tbody></table>
 
       <h2 id="not">What it is not</h2>
-      <p>$PRIOR is not needed to register, verify or reveal. It is not a share of anything, and nothing on this site is financial advice.</p>
+      <p>$PRIOR is not needed to register, verify or reveal: a claim costs <span data-cost>about 0.0000054 SOL</span>, paid in SOL. $PRIOR is not a share of anything, and nothing on this site is financial advice.</p>
 """,
 """
 $('#split').innerHTML = C.feeSplit.map(([k, v]) => `<tr><td>${k}</td><td class="mono">${v}%</td></tr>`).join('');
