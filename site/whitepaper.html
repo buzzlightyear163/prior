@@ -1587,7 +1587,7 @@ UI.card = async function ({ title, line2, line3, foot, right }) {
   c.textAlign = 'right'; c.fillText(right || '', 1120, 566);
   return out;
 };
-CONFIG.domain = '';                          // e.g. 'prior.fun' once the domain is live; empty uses the page's host
+CONFIG.domain = 'priorregistry.fun';         // shown on share cards; empty uses the page's host
 UI.host = () => CONFIG.domain || (location.host && !/^(localhost|127\.)/.test(location.host) ? location.host : 'PRIOR');
 </script>
 <script>

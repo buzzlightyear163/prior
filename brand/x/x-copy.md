@@ -4,7 +4,7 @@
 - Nuvarande: PRIOR ($PRIOR) – Ownership that outlives the curve.
 - Alternativ: CLAIMED ($CLAIMED) – Claimed before Q-day. · QDAY ($QDAY) – Claim it before Q-day. · HASHED ($HASHED) – Your wallet, hashed in first. · FIRSTKEY ($FIRST) – The first key wins.
 - Handle: @PriorClaims · @PriorRegistry · @claimprior · @PriorKey
-- Domän: prior.fun · priorclaims.xyz · claimprior.xyz · priorkey.com · priorkey.xyz (lediga 4 dec 2026)
+- Domän: priorregistry.fun (köpt och kopplad) · tidigare förslag: prior.fun · priorclaims.xyz · claimprior.xyz · priorkey.com · priorkey.xyz (lediga 4 dec 2026)
 - Visningsnamn: PRIOR
 
 ## Kärnmening
@@ -30,7 +30,7 @@ Bitcoin dumped 9% on quantum fear this week. Solana is rated F for post-quantum 
 
 PRIOR is live. Claim your wallet with a NIST-standard, hash-based key in one transaction. If ed25519 ever breaks, the earliest claim wins.
 
-[länk]
+priorregistry.fun
 
 Every bag you hold sits on an ed25519 key. A big enough quantum computer turns your public address into your private key. On that day a signature proves nothing. Only the order does.
 
@@ -68,7 +68,7 @@ CA: D2foxsumKNzDuSPJavf66LmtVXNRnvJDum2VBdYhpump
 
 PRIOR puts a quantum-safe claim on your Solana wallet before anyone can forge one. Hash-based key, one tx, a Genesis number fixed by your slot.
 
-[länk]
+priorregistry.fun
 ```
 2. Dag 1–2 – Q-day lab (800) – bild: skärmdump av "Alice wins" i labbet
 ```text
@@ -76,7 +76,7 @@ We broke ed25519 on purpose.
 
 In the Q-day lab, Alice claims her wallet. Then a quantum computer recovers her key and an attacker signs as her. His forged signature verifies. It doesn't matter.
 
-[länk]
+priorregistry.fun
 
 Here's what the lab runs, with real keys in your browser:
 
@@ -101,5 +101,5 @@ The earliest claim wins, so the line is the product.
 
 Each claim is 32 bytes on chain and a file you keep offline. Your key never touches a server. Look up any wallet in the registry and see where it stands.
 
-Take your number: [länk]
+Take your number: priorregistry.fun
 ```

@@ -1,7 +1,7 @@
 # PRIOR – X-kit utan Premium (max 280 per inlägg)
 
 Namn, ticker, handle, domän, kärnmening och bio: samma som i x-copy.md (bion är max 160 oavsett konto).
-Länk: prior-chi.vercel.app tills prior.fun är köpt. CA: D2foxsumKNzDuSPJavf66LmtVXNRnvJDum2VBdYhpump
+Länk: priorregistry.fun. CA: D2foxsumKNzDuSPJavf66LmtVXNRnvJDum2VBdYhpump
 
 ## Launch (261/280) – bild: brand/launch.png
 ```text
@@ -9,7 +9,7 @@ Bitcoin dumped 9% on quantum fear this week. Solana is rated F for post-quantum 
 
 PRIOR is live. One tx binds your wallet to a NIST-standard, hash-based key. If ed25519 ever breaks, the earliest claim wins.
 
-Claim before Q-day: prior-chi.vercel.app
+Claim before Q-day: priorregistry.fun
 ```
 Svar 1 – CA (74/280):
 ```text
@@ -33,7 +33,7 @@ CA: D2foxsumKNzDuSPJavf66LmtVXNRnvJDum2VBdYhpump
 
 PRIOR puts a quantum-safe claim on your Solana wallet before anyone can forge one. Hash-based key, one tx, a Genesis number fixed by your slot.
 
-prior-chi.vercel.app
+priorregistry.fun
 ```
 2. Proof of tech – Genesis #1 (265/280), bild: Genesis #1-kortet. [claim-länk] = Registry → klicka rad #1 → kopiera adressen.
 ```text
@@ -49,7 +49,7 @@ We broke ed25519 on purpose.
 
 In the Q-day lab an attacker recovers Alice's key and signs as her. Every signature checks out on both sides. Alice still wins, because she claimed first.
 
-Real keys, in your browser, 30 seconds: prior-chi.vercel.app
+Real keys, in your browser, 30 seconds: priorregistry.fun
 ```
 4. Dag 2–3 – milstolpe + Genesis (236/280), bild: Genesis-bandet:
 ```text
@@ -57,5 +57,5 @@ Real keys, in your browser, 30 seconds: prior-chi.vercel.app
 
 Each one has a Genesis number: its place in line, fixed by a Solana slot. Nobody can claim in front of it, and the earliest claim wins.
 
-The line is the product. Take your number: prior-chi.vercel.app
+The line is the product. Take your number: priorregistry.fun
 ```
