@@ -56,7 +56,7 @@ Ownership that outlives the curve.
 ```
 Svar 1 – CA (74):
 ```text
-CA: [CA]
+CA: D2foxsumKNzDuSPJavf66LmtVXNRnvJDum2VBdYhpump
 
 This is the only $PRIOR.
 ```
@@ -64,7 +64,7 @@ This is the only $PRIOR.
 ## Efter launch
 1. Första timmarna – CA och kärnan (218):
 ```text
-CA: [CA]
+CA: D2foxsumKNzDuSPJavf66LmtVXNRnvJDum2VBdYhpump
 
 PRIOR puts a quantum-safe claim on your Solana wallet before anyone can forge one. Hash-based key, one tx, a Genesis number fixed by your slot.
 
